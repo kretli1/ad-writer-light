@@ -1,0 +1,20 @@
+# Runtime outputs (each run creates a new timestamped folder)
+output/*
+!output/.gitkeep
+
+# Per-niche generated data (decoded patterns, sub-personas, sexy canvas, etc.)
+data/*/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor junk
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node
+node_modules/

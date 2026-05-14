@@ -1,0 +1,97 @@
+﻿# ad-writer-light - Slim Ad Copy Generation Squad
+# Squad Configuration
+
+pack:
+  name: ad-writer-light
+  title: "Ad Writer LIGHT - 3 solo commands, max quality vertical"
+  version: "1.0.0"
+  author: "Ad Writer Team"
+  description: "Vertical solo ad-writing squad. Exposes 3 solo pipelines (generate, transmute, sexy) — each one 1 ad through all 7 layers at standalone depth. No batches, no horizontal pipelines, no isolated revisions."
+  slash_prefix: "ad-writer-light"
+
+metadata:
+  version: "1.0.0"
+  market: "US"
+  language: "en"
+
+entry_agent: ad-writer-light-chief
+tested: false
+
+settings:
+  activation:
+    show_context_report: false
+    show_preload_report: false
+    show_quick_commands: true
+    quick_commands_limit: 3
+  execution:
+    mode: yolo
+    zero_questions: true
+    autonomous: true
+  output:
+    base_path: "squads/ad-writer-light/output/"
+    format: "solo-{mode}-{YYYYMMDD-HHmm}/ad-copy.md"
+    rule: "Each solo run creates its own folder named solo-{mode}-{timestamp}/ inside output/{niche}/."
+
+# Agent Registry
+agents:
+  - id: ad-writer-light-chief
+    file: agents/ad-writer-light-chief.md
+    tier: 0
+    role: orchestrator
+    model: opus
+
+  - id: pattern-decoder
+    file: agents/pattern-decoder.md
+    tier: 1
+    role: analyst
+    model: opus
+
+  - id: ad-writer
+    file: agents/ad-writer.md
+    tier: 1
+    role: generator
+    model: opus
+
+  - id: sexy-canvas-writer
+    file: agents/sexy-canvas-writer.md
+    tier: 1
+    role: generator
+    model: opus
+
+  - id: hook-specialist
+    file: agents/hook-specialist.md
+    tier: 1
+    role: specialist
+    model: opus
+
+  - id: body-specialist
+    file: agents/body-specialist.md
+    tier: 1
+    role: specialist
+    model: opus
+
+  - id: ad-psychologist
+    file: agents/ad-psychologist.md
+    tier: 2
+    role: upgrader
+    model: opus
+
+# Task Registry (only solo entry-points are exposed as commands; phase tasks are loaded by pipelines)
+tasks:
+  - id: run-solo-generate-pipeline
+    file: tasks/run-solo-generate-pipeline.md
+    agent: ad-writer-light-chief
+    phase: "all"
+    command: "*solo-generate"
+
+  - id: run-solo-transmute-pipeline
+    file: tasks/run-solo-transmute-pipeline.md
+    agent: ad-writer-light-chief
+    phase: "all"
+    command: "*solo-transmute"
+
+  - id: run-solo-sexy-pipeline
+    file: tasks/run-solo-sexy-pipeline.md
+    agent: ad-writer-light-chief
+    phase: "all"
+    command: "*solo-sexy"

@@ -1,0 +1,131 @@
+# Schwartz Awareness Levels Reference
+# Source: Eugene Schwartz, Breakthrough Advertising (1966)
+
+awareness_levels:
+
+  most_aware:
+    level: 1
+    name: "Most Aware"
+    description: "Prospect knows your product, knows what it does, probably bought before. Just needs the deal."
+    percentage_of_market: "5-10%"
+    copy_strategy:
+      opening: "Lead with offer, price, or new deal"
+      education_needed: "None"
+      cta_timing: "Immediate, first 25% of ad"
+      proof_need: "Minimal -- they already trust"
+      word_count_typical: "50-100 words"
+    hook_patterns:
+      - "Product name + special offer"
+      - "Limited time deal"
+      - "Back in stock / new version"
+      - "Loyalty reward / exclusive access"
+    examples:
+      - hook: "[ProductName] is back -- 40% off for the next 48 hours"
+        why_it_works: "Product name first = instant recognition. Discount + deadline = urgency for existing fans."
+      - hook: "Your favorite sleep formula just got an upgrade. Same price."
+        why_it_works: "Assumes familiarity. 'Your favorite' = identity reinforcement."
+      - hook: "We just made 500 more bottles. First come, first served."
+        why_it_works: "Scarcity for known product. No education needed."
+
+  product_aware:
+    level: 2
+    name: "Product Aware"
+    description: "Prospect knows your product exists but is not yet convinced it's right for them."
+    percentage_of_market: "10-15%"
+    copy_strategy:
+      opening: "Lead with benefits or differentiation"
+      education_needed: "Why yours is better than alternatives"
+      cta_timing: "Mid to late (after objection handling)"
+      proof_need: "Moderate -- social proof and comparisons"
+      word_count_typical: "100-200 words"
+    hook_patterns:
+      - "Social proof + product name"
+      - "Comparison to alternatives"
+      - "Objection-busting opening"
+      - "Result-first testimonial"
+    examples:
+      - hook: "47,312 people switched to [ProductName] this month. Here's what they found."
+        why_it_works: "Social proof creates bandwagon. 'What they found' opens curiosity loop."
+      - hook: "I tried 6 blood sugar supplements before this one. None of them did THIS."
+        why_it_works: "Relatable journey. Comparison frame. Curiosity on 'THIS'."
+      - hook: "Still on the fence about [ProductName]? Read what happened to Mike in Week 2."
+        why_it_works: "Acknowledges hesitation. Specific proof promise."
+
+  solution_aware:
+    level: 3
+    name: "Solution Aware"
+    description: "Prospect knows solutions exist for their problem but does not know your product."
+    percentage_of_market: "20-30%"
+    copy_strategy:
+      opening: "Lead with differentiation from known solutions"
+      education_needed: "Why your approach is different/better"
+      cta_timing: "After mechanism and proof"
+      proof_need: "High -- they've seen claims before"
+      word_count_typical: "150-250 words"
+    hook_patterns:
+      - "Differentiation from known solutions"
+      - "New mechanism introduction"
+      - "Category disruption"
+      - "'Everything you've tried' acknowledgment"
+    examples:
+      - hook: "Forget everything you've tried for blood sugar. This works differently."
+        why_it_works: "Invalidates past failures. 'Differently' creates curiosity about mechanism."
+      - hook: "There's a reason most blood sugar supplements don't work. And it's not what you think."
+        why_it_works: "Validates their experience. Promises a new insight."
+      - hook: "What if the problem isn't your blood sugar -- but the way your body processes it?"
+        why_it_works: "Reframes the problem. Implies a new mechanism."
+
+  problem_aware:
+    level: 4
+    name: "Problem Aware"
+    description: "Prospect feels the pain but doesn't know solutions exist or has given up."
+    percentage_of_market: "30-40%"
+    copy_strategy:
+      opening: "Lead with empathy, pain validation, or story"
+      education_needed: "That a solution exists, then why it works"
+      cta_timing: "Late (after full education and trust-building)"
+      proof_need: "Very high -- they're skeptical"
+      word_count_typical: "200-300 words"
+    hook_patterns:
+      - "Pain/symptom lead"
+      - "Empathy opening"
+      - "Story/narrative"
+      - "'I know what it's like' frame"
+    examples:
+      - hook: "Waking up at 3am drenched in sweat, checking your blood sugar with shaking hands?"
+        why_it_works: "Hyper-specific scenario = mind-reading effect. Visceral sensory detail."
+      - hook: "My doctor said I'd be on medication for life. That was 3 years ago."
+        why_it_works: "Story hook with implied transformation. Authority challenged."
+      - hook: "If you've stopped checking your blood sugar because you're afraid of the number..."
+        why_it_works: "Names the unspoken behavior. Shame + empathy."
+
+  unaware:
+    level: 5
+    name: "Unaware"
+    description: "Prospect has no idea they have a problem worth solving."
+    percentage_of_market: "20-30%"
+    copy_strategy:
+      opening: "Lead with curiosity, news, or story. No mention of problem initially."
+      education_needed: "Maximum -- build from scratch"
+      cta_timing: "Very late (final 20%)"
+      proof_need: "Maximum -- everything must be proved"
+      word_count_typical: "200-300 words"
+    hook_patterns:
+      - "Curiosity/mystery"
+      - "News/discovery frame"
+      - "Story (no product for 50%+ of copy)"
+      - "Pattern interrupt"
+    examples:
+      - hook: "A Harvard scientist just leaked this -- and Big Pharma is furious."
+        why_it_works: "News frame + conspiracy = irresistible curiosity. No product mention."
+      - hook: "There's a reason Japanese women over 60 have the energy of American 30-year-olds."
+        why_it_works: "Cultural curiosity. Implicit problem (low energy) without stating it directly."
+      - hook: "Your kitchen spice rack contains a $3 ingredient that does what a $200 pill can't."
+        why_it_works: "Surprise + specificity. Democratizes access. David vs Goliath frame."
+
+classification_guide:
+  step_1: "Read the opening 2-3 sentences of the ad"
+  step_2: "Ask: What does the ad ASSUME the reader already knows?"
+  step_3: "Match to the level where assumptions align"
+  step_4: "Verify by checking: Does the hook format match the level's typical patterns?"
+  step_5: "Assign confidence: High (clear match), Medium (2 levels possible), Low (ambiguous)"

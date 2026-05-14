@@ -1,0 +1,214 @@
+# Hook Pattern Catalog
+# Comprehensive catalog of hook formulas for ad copy generation
+# NICHE-AGNOSTIC: Formulas use [placeholders]. Examples span multiple niches.
+# Adapt to any niche by replacing surface content while keeping the structural pattern.
+
+hook_patterns:
+
+  question_hook:
+    id: HP-01
+    name: "Question Hook"
+    format: question
+    description: "Opens with a rhetorical or direct question that forces the reader to engage mentally."
+    mechanics: "Questions activate the brain's pattern-completion instinct. The reader cannot NOT answer."
+    best_for:
+      awareness: [problem_aware, solution_aware]
+      emotions: [curiosity, fear, shame]
+    formulas:
+      - "Are you still [doing painful thing]?"
+      - "What if [reframe problem] was actually [surprising cause]?"
+      - "Did you know [shocking statistic about their problem]?"
+      - "Why do [authority figures] keep [unexpected behavior]?"
+      - "What would you do if [transformation scenario]?"
+    examples:
+      - Health: "Are you still checking your blood sugar 6 times a day?"
+      - Productivity: "What if your fatigue has nothing to do with sleep?"
+      - Business: "What if the reason your ads don't convert has nothing to do with the copy?"
+      - Finance: "Did you know 73% of people over 50 have this retirement gap and don't know it?"
+
+  bold_statement:
+    id: HP-02
+    name: "Bold Statement"
+    format: statement
+    description: "Opens with a declarative, confident claim that demands attention through audacity."
+    mechanics: "Bold statements trigger the reader's agree/disagree reflex, forcing engagement."
+    best_for:
+      awareness: [most_aware, product_aware, solution_aware]
+      emotions: [surprise, anger, hope]
+    formulas:
+      - "[Specific number] people just discovered [unexpected truth]"
+      - "This is the [superlative] [product category] in [year/market]"
+      - "[Authority] says [controversial statement]"
+      - "Everything you know about [topic] is wrong"
+      - "There's only one reason [problem persists]"
+    examples:
+      - Health: "47,312 people discovered this blood sugar trick last month"
+      - Marketing: "Everything your agency told you about SEO is wrong"
+      - Career: "There's only one reason you're still stuck at the same salary"
+      - Beauty: "Everything you know about anti-aging skincare is backwards"
+
+  story_opening:
+    id: HP-03
+    name: "Story Opening"
+    format: narrative
+    description: "Opens with a personal or third-party narrative that pulls the reader into a scene."
+    mechanics: "Stories bypass the logical brain and engage the emotional/narrative brain. Resistance drops."
+    best_for:
+      awareness: [problem_aware, unaware]
+      emotions: [hope, fear, curiosity]
+    formulas:
+      - "When [person] [specific moment], they had no idea [what was coming]"
+      - "I was sitting in [specific location] when [event happened]"
+      - "[Name], age [X], from [place], was about to [life-changing moment]"
+      - "The day I [specific event], everything changed"
+      - "Nobody believed [person] when they said [claim]. Until [proof moment]."
+    examples:
+      - Health: "When Sarah, 54, collapsed in her kitchen, she had no idea what was really happening"
+      - Business: "I was sitting in my car after getting fired when I saw the one post that changed my life"
+      - Relationships: "Nobody believed a divorced single mom could find love at 48. Until she changed one thing."
+      - Finance: "The day I checked my retirement account and saw the number, everything changed."
+
+  news_discovery:
+    id: HP-04
+    name: "News/Discovery"
+    format: news
+    description: "Frames the ad as breaking news or a new discovery, creating urgency and novelty."
+    mechanics: "News framing activates the brain's novelty-seeking circuitry. New = important = must read."
+    best_for:
+      awareness: [unaware, solution_aware]
+      emotions: [curiosity, surprise, urgency]
+    formulas:
+      - "[Institution] just [action] -- and [industry] is [reaction]"
+      - "New [year] study reveals [unexpected finding]"
+      - "Breaking: [authority] confirms [what people suspected]"
+      - "Scientists just discovered why [common problem] won't go away"
+      - "The [country/institution] [finding] that [industry] doesn't want you to see"
+    examples:
+      - Health: "Stanford just published this -- and the supplement industry is panicking"
+      - Tech: "OpenAI just leaked this -- and every SaaS founder should be worried"
+      - Beauty: "Korean researchers discovered why Western skincare routines make aging worse"
+      - Finance: "New study reveals why 80% of retirement plans will fall short by 2030"
+
+  statistic_lead:
+    id: HP-05
+    name: "Statistic Lead"
+    format: data
+    description: "Opens with a specific, surprising number that creates an information gap."
+    mechanics: "Specific numbers signal credibility and create instant curiosity about context."
+    best_for:
+      awareness: [product_aware, solution_aware]
+      emotions: [surprise, fear, curiosity]
+    formulas:
+      - "[Specific number]% of [group] don't know [surprising fact]"
+      - "[Number] out of [number] [people] [unexpected behavior]"
+      - "In [timeframe], [number] people [action with result]"
+      - "The average [person] [wastes/loses/misses] [specific amount] on [thing]"
+      - "[Number]-second [action] that [dramatic result]"
+    examples:
+      - Health: "87% of adults over 45 have this deficiency and don't know it"
+      - Marketing: "9 out of 10 landing pages contain this element that kills conversions"
+      - Finance: "The average person wastes $4,200 per year on fees that don't need to exist"
+      - Fitness: "73% of gym-goers do this exercise wrong, making injuries 3x more likely"
+
+  challenge_dare:
+    id: HP-06
+    name: "Challenge/Dare"
+    format: provocation
+    description: "Opens with a challenge or dare that activates the reader's competitive instinct."
+    mechanics: "Challenges trigger ego and identity. 'I'll prove you wrong' engagement."
+    best_for:
+      awareness: [all_levels]
+      emotions: [anger, desire, curiosity]
+    formulas:
+      - "I bet you can't [simple action] without [revealing weakness]"
+      - "Try this [timeframe] test -- most people fail"
+      - "If you can [simple thing], your [system] might be fine. But if you can't..."
+      - "Don't read this unless you're ready to [uncomfortable truth]"
+      - "Most people will ignore this. The [small percentage] who don't will [benefit]."
+    examples:
+      - "Try this 10-second finger test. If your nail beds turn white, read this immediately."
+      - "Don't read this unless you're ready to fire your endocrinologist"
+      - "Most people will scroll past this. The 3% who don't will sleep better tonight."
+
+  testimonial_lead:
+    id: HP-07
+    name: "Testimonial Lead"
+    format: social_proof
+    description: "Opens with a real (or composite) testimonial that proves the claim immediately."
+    mechanics: "Third-party validation is more credible than self-promotion. Story + proof in one."
+    best_for:
+      awareness: [product_aware, solution_aware]
+      emotions: [hope, desire, curiosity]
+    formulas:
+      - "'[Specific quote with result]' - [Name], [Age], [Location]"
+      - "[Name] [lost/gained/achieved] [specific result] in [timeframe]. Here's how."
+      - "When [Name] told her [doctor/friend], they didn't believe [specific result]"
+      - "'I wish someone had told me about this [timeframe] ago' - [Name]"
+    examples:
+      - Health: "'My levels dropped from critical to normal in 90 days.' - Martha, 62, Ohio"
+      - Business: "'I went from zero to 47 clients in 60 days.' - Jake, 29, freelance designer"
+      - Beauty: "When Lisa showed her friends her skin, they thought she'd had work done"
+      - General: "'I wish someone had told me about this 10 years ago.' - David K., retired teacher"
+
+  negative_warning:
+    id: HP-08
+    name: "Negative/Warning"
+    format: warning
+    description: "Opens with a warning, threat, or negative outcome that triggers loss aversion."
+    mechanics: "Fear of loss is 2x stronger than desire for gain (Kahneman). Warnings demand attention."
+    best_for:
+      awareness: [problem_aware, solution_aware]
+      emotions: [fear, anger, urgency]
+    formulas:
+      - "WARNING: If you [common behavior], you need to stop immediately"
+      - "The #1 [category] mistake that's making your [problem] worse"
+      - "Stop [common action] -- it's [negative consequence]"
+      - "[Number] warning signs your [system] is [failing/dying/shutting down]"
+      - "If you're [over age/in situation], do NOT [common action] until you read this"
+    examples:
+      - Health: "WARNING: If you take these supplements, stop immediately and read this"
+      - Marketing: "The number one ad mistake that's burning your budget without you knowing"
+      - Finance: "If you're over 50, do NOT touch your retirement fund until you read this"
+      - Beauty: "Stop using retinol at night. What it does to your skin barrier will shock you."
+
+  curiosity_gap:
+    id: HP-09
+    name: "Curiosity Gap"
+    format: incomplete_info
+    description: "Opens with deliberately incomplete information that creates an irresistible urge to fill the gap."
+    mechanics: "The brain cannot tolerate unresolved information gaps. Zeigarnik effect in action."
+    best_for:
+      awareness: [unaware, problem_aware]
+      emotions: [curiosity, surprise]
+    formulas:
+      - "There's a reason [common experience] -- and it's not what you think"
+      - "The [adjective] truth about [common thing] that [authority] won't tell you"
+      - "What [specific group] knows about [topic] that [your group] doesn't"
+      - "The one thing [successful people] do every [morning/night] that [result]"
+      - "[Number] [things] about [topic] -- #[N] will [shock/surprise/change everything]"
+    examples:
+      - Productivity: "There's a reason you crash at 2pm -- and it's not caffeine withdrawal"
+      - Business: "The ugly truth about coaching certifications that the industry won't tell you"
+      - Beauty: "What Korean women know about aging that Western dermatologists don't"
+      - Finance: "The one thing self-made millionaires do every Sunday that broke people never will"
+
+  pattern_interrupt:
+    id: HP-10
+    name: "Pattern Interrupt"
+    format: unexpected
+    description: "Opens with something so unexpected that the reader's brain must pause and process."
+    mechanics: "Breaks the autopilot scroll pattern. Forces conscious attention. High risk, high reward."
+    best_for:
+      awareness: [all_levels]
+      emotions: [surprise, curiosity, humor]
+    formulas:
+      - "[Completely unexpected statement]. [Connection to topic]."
+      - "Forget [expected topic]. Let's talk about [unexpected angle]."
+      - "[Absurd comparison] is exactly like [your problem]."
+      - "This has nothing to do with [expected topic]. Or does it?"
+      - "[Pop culture reference/current event] just proved [your point]."
+    examples:
+      - Health: "Your body is working a double shift. And it's about to quit."
+      - Business: "Forget funnels. Let's talk about why your best clients keep ghosting you."
+      - Fitness: "A 97-year-old Japanese fisherman just embarrassed every personal trainer in America."
+      - Career: "Your resume is lying about you. And recruiters can tell in 3 seconds."

@@ -1,0 +1,196 @@
+# Ad Copy Framework Library
+# Classic and modern direct-response frameworks adapted for short-form ads
+
+frameworks:
+
+  pas:
+    id: FW-01
+    name: "PAS (Problem-Agitate-Solve)"
+    source: "Dan Kennedy / Classic DR"
+    description: "The most fundamental DR framework. State the problem, twist the knife, offer the solution."
+    structure:
+      problem: "Name the pain in the reader's own words"
+      agitate: "Make the pain vivid, urgent, unbearable"
+      solve: "Present your solution as the logical relief"
+    best_for:
+      - Problem Aware audiences
+      - Health/wellness markets
+      - Short ads (50-150 words)
+    template: |
+      [PROBLEM] {Specific pain statement}
+      [AGITATE] {Why it's worse than they think / consequences of inaction}
+      [SOLVE] {Your solution + mechanism + CTA}
+    example: |
+      Tired of waking up exhausted no matter how long you sleep?
+      Here's the scary part: it's not about sleep. It's your blood sugar
+      crashing at 2am, triggering cortisol spikes that destroy deep sleep cycles.
+      The [mechanism name] targets the root cause -- nighttime glucose
+      instability -- so you wake up actually rested. See if you qualify.
+
+  aida:
+    id: FW-02
+    name: "AIDA (Attention-Interest-Desire-Action)"
+    source: "E. St. Elmo Lewis (1898) / Classic"
+    description: "The grandfather of all copy frameworks. Sequential engagement model."
+    structure:
+      attention: "Hook that stops the scroll"
+      interest: "Information that builds engagement"
+      desire: "Emotional appeal that creates wanting"
+      action: "Clear CTA"
+    best_for:
+      - All awareness levels
+      - Balanced length ads (100-250 words)
+      - Product launches
+    template: |
+      [ATTENTION] {Pattern-interrupting hook}
+      [INTEREST] {Mechanism, research, or story that educates}
+      [DESIRE] {Transformation vision, testimonials, emotional appeal}
+      [ACTION] {Clear, urgent CTA with risk reversal}
+
+  bab:
+    id: FW-03
+    name: "BAB (Before-After-Bridge)"
+    source: "Classic copywriting"
+    description: "Paint the painful before, show the beautiful after, bridge with your solution."
+    structure:
+      before: "Current painful reality"
+      after: "Transformed desired reality"
+      bridge: "Your product/solution is the bridge between the two"
+    best_for:
+      - Problem Aware audiences
+      - Transformation products
+      - Short to medium ads (80-200 words)
+    template: |
+      [BEFORE] {Current painful reality in vivid, specific detail}
+      [AFTER] {Transformed life in equally vivid, specific detail}
+      [BRIDGE] {Your solution is how you get from Before to After + CTA}
+
+  rmbc:
+    id: FW-04
+    name: "RMBC (Research-Mechanism-Brief-Copy)"
+    source: "Stefan Georgi"
+    description: "Research-first framework where the mechanism is the star. Originally for VSLs, adapted for ads."
+    structure:
+      research: "Deep understanding of avatar and market (implicit in ad)"
+      mechanism: "Named mechanism that makes the promise believable"
+      brief: "Strategic plan for copy structure (implicit)"
+      copy: "The actual ad, mechanism-centered"
+    best_for:
+      - Solution Aware audiences (Stage 3+)
+      - Health/supplement markets
+      - Mechanism-driven products
+    template: |
+      [HOOK] {Pattern that creates curiosity about the mechanism}
+      [MECHANISM TEASE] {Hint at the mechanism without full reveal}
+      [PROOF] {Evidence the mechanism works}
+      [MECHANISM REVEAL] {Name and explain the mechanism}
+      [CTA] {Get access to the mechanism}
+
+  four_ps:
+    id: FW-05
+    name: "4Ps (Promise-Picture-Proof-Push)"
+    source: "Henry Hoke Sr."
+    description: "Promise a benefit, picture the result, prove it works, push to action."
+    structure:
+      promise: "Bold, specific promise"
+      picture: "Vivid visualization of the result"
+      proof: "Evidence it delivers"
+      push: "Urgency-driven CTA"
+    best_for:
+      - Product Aware to Solution Aware
+      - Results-oriented products
+      - Medium ads (120-250 words)
+    template: |
+      [PROMISE] {Specific, bold benefit claim}
+      [PICTURE] {Sensory-rich description of life after the solution}
+      [PROOF] {Testimonials, statistics, authority}
+      [PUSH] {Urgent CTA with deadline or scarcity}
+
+  star_chain_hook:
+    id: FW-06
+    name: "Star-Chain-Hook"
+    source: "Frank Dignan / Classic"
+    description: "Introduce the star (product/person), chain of facts/benefits, hook them with CTA."
+    structure:
+      star: "Introduce the hero (product, person, discovery)"
+      chain: "Series of connected facts, benefits, or proof points"
+      hook: "CTA that hooks them into action"
+    best_for:
+      - Product Aware audiences
+      - Story-driven ads
+      - Medium to long ads (150-300 words)
+    template: |
+      [STAR] {Introduce the protagonist -- product, person, or discovery}
+      [CHAIN] {Link fact to benefit to proof to benefit to proof...}
+      [HOOK] {CTA that feels like the natural conclusion}
+
+  pppp:
+    id: FW-07
+    name: "PPPP (Problem-Promise-Proof-Proposal)"
+    source: "Classic DR variation"
+    description: "Similar to 4Ps but starts with problem instead of promise."
+    structure:
+      problem: "Name and validate the problem"
+      promise: "What your solution promises"
+      proof: "Evidence the promise is real"
+      proposal: "Specific proposal with CTA"
+    best_for:
+      - Problem Aware audiences
+      - Medical/health markets
+      - Trust-building required
+
+  quest:
+    id: FW-08
+    name: "QUEST (Qualify-Understand-Educate-Stimulate-Transition)"
+    source: "Michel Fortin"
+    description: "Multi-stage framework for longer ads where education precedes selling."
+    structure:
+      qualify: "Signal who this is for"
+      understand: "Show you understand their situation"
+      educate: "Teach them something new (mechanism)"
+      stimulate: "Emotionally engage them toward action"
+      transition: "Smooth CTA that transitions from reading to buying"
+    best_for:
+      - Solution Aware to Problem Aware
+      - Complex products
+      - Longer ads (200-300 words)
+
+  fascination_stack:
+    id: FW-09
+    name: "Fascination Stack"
+    source: "Gary Halbert / Mel Martin"
+    description: "A rapid-fire list of curiosity-inducing bullet points that drive clicks."
+    structure:
+      hook: "Opening that establishes the list context"
+      fascinations: "5-7 bullet points, each a curiosity-driven mini-hook"
+      cta: "Click to learn all of these"
+    best_for:
+      - All awareness levels
+      - Email/social media ads
+      - Short ads (50-150 words)
+    template: |
+      [HOOK] {Context for the list}
+      - {Fascination 1: specific + curiosity gap}
+      - {Fascination 2: counter-intuitive claim}
+      - {Fascination 3: specific result + incomplete info}
+      - {Fascination 4: shocking statistic}
+      - {Fascination 5: 'the one thing' formula}
+      [CTA] {Get the full story}
+
+  native_value:
+    id: FW-10
+    name: "Native Value-First"
+    source: "Frank Kern / modern digital"
+    description: "Lead with genuine value or insight, then naturally bridge to the offer."
+    structure:
+      value: "Genuine insight, tip, or information that helps immediately"
+      bridge: "Natural connection from the value to your product"
+      soft_cta: "Invitation to learn more, not hard sell"
+    best_for:
+      - All awareness levels
+      - Social media native ads
+      - Anti-ad resistant audiences
+    template: |
+      [VALUE] {Real insight or tip that works independently}
+      [BRIDGE] {Natural connection: 'and if you want the full system...'}
+      [SOFT CTA] {Non-salesy invitation}

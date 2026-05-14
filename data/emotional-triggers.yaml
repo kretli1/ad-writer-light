@@ -1,0 +1,207 @@
+# Emotional Trigger Taxonomy
+# Reference framework for identifying and deploying emotional triggers in ad copy
+
+emotional_triggers:
+
+  primary_emotions:
+
+    fear:
+      id: ET-01
+      name: "Fear"
+      power_level: "Very High"
+      description: "Fear of consequences, loss, pain, or missing out. The most primal motivator."
+      subtypes:
+        fear_of_loss:
+          description: "Losing something you already have (health, money, status)"
+          activation: "What you could lose if you don't act"
+          example: "Every day you wait, the damage gets harder to reverse"
+        fear_of_missing_out:
+          description: "Others are benefiting while you're not"
+          activation: "Social proof + scarcity"
+          example: "47,000 people already have theirs. Spots are disappearing."
+        fear_of_consequence:
+          description: "Something bad will happen if action is not taken"
+          activation: "Future-pacing negative outcomes"
+          example: "In 5 years, you could be on insulin. Or you could try this."
+        fear_of_judgment:
+          description: "Being seen as inadequate by others"
+          activation: "Social comparison, shame adjacent"
+          example: "Your kids notice. They just don't say anything."
+      best_paired_with:
+        hooks: [negative_warning, question_hook, statistic_lead]
+        cta: [urgency, loss_aversion]
+      guardrails:
+        - "Never fabricate medical fear without basis"
+        - "Fear must be resolved with hope, not left dangling"
+        - "Specificity makes fear credible; vagueness makes it manipulative"
+
+    curiosity:
+      id: ET-02
+      name: "Curiosity"
+      power_level: "High"
+      description: "The irresistible urge to fill an information gap. Zeigarnik effect in action."
+      subtypes:
+        knowledge_gap:
+          description: "Information the reader doesn't have but wants"
+          activation: "Tease the answer without revealing it"
+          example: "There's one enzyme your doctor has never tested for"
+        surprise_gap:
+          description: "Something unexpected that challenges assumptions"
+          activation: "Subvert expectations"
+          example: "The worst food for blood sugar isn't sugar"
+        insider_gap:
+          description: "Exclusive knowledge others have but you don't"
+          activation: "In-group/out-group framing"
+          example: "What Japanese centenarians know that American doctors don't"
+      best_paired_with:
+        hooks: [curiosity_gap, news_discovery, pattern_interrupt]
+        cta: [soft_cta, learn_more]
+
+    anger:
+      id: ET-03
+      name: "Anger"
+      power_level: "High"
+      description: "Righteous indignation at injustice, deception, or exploitation."
+      subtypes:
+        systemic_anger:
+          description: "Anger at institutions or systems"
+          activation: "Name the enemy (Big Pharma, the industry, etc.)"
+          example: "The supplement industry has been lying to you for decades"
+        personal_betrayal:
+          description: "Feeling deceived by trusted authority"
+          activation: "Reveal the betrayal with evidence"
+          example: "Your doctor never told you this because it would cost the clinic $2,000/year"
+        self_anger:
+          description: "Frustrated with yourself for tolerating the problem"
+          activation: "Give permission to feel angry at the situation"
+          example: "You've wasted enough time and money on things that don't work"
+      best_paired_with:
+        hooks: [bold_statement, challenge_dare, news_discovery]
+        cta: [empowerment, take_control]
+
+    hope:
+      id: ET-04
+      name: "Hope"
+      power_level: "Medium-High"
+      description: "The belief that transformation is possible. The counter to despair."
+      subtypes:
+        transformation_hope:
+          description: "A better version of life is achievable"
+          activation: "Paint the after picture vividly"
+          example: "Imagine waking up with energy you haven't felt in 20 years"
+        solution_hope:
+          description: "This specific approach could work where others failed"
+          activation: "Differentiate from past failures"
+          example: "This isn't another supplement. This is the first thing that addresses the real cause."
+        social_hope:
+          description: "Others like you have already succeeded"
+          activation: "Testimonials from relatable people"
+          example: "Martha, 62, thought she'd be on medication forever. She was wrong."
+      best_paired_with:
+        hooks: [story_opening, testimonial_lead, question_hook]
+        cta: [direct_cta, hybrid_cta]
+
+    surprise:
+      id: ET-05
+      name: "Surprise"
+      power_level: "Medium-High"
+      description: "Unexpected information that forces re-evaluation of existing beliefs."
+      subtypes:
+        counter_intuitive:
+          description: "The opposite of what they expect is true"
+          activation: "Lead with the unexpected truth"
+          example: "Exercise might be making your blood sugar WORSE"
+        scale_surprise:
+          description: "The magnitude is much bigger/smaller than expected"
+          activation: "Use specific numbers that shock"
+          example: "94.7% of participants saw results in 14 days"
+        source_surprise:
+          description: "The solution comes from an unexpected place"
+          activation: "Reveal unusual origin"
+          example: "A Japanese fishing village accidentally discovered the answer"
+      best_paired_with:
+        hooks: [statistic_lead, news_discovery, pattern_interrupt]
+        cta: [curiosity_driven, soft_cta]
+
+    shame:
+      id: ET-06
+      name: "Shame"
+      power_level: "Medium"
+      description: "Social comparison and inadequacy. Powerful but must be used ethically."
+      subtypes:
+        social_comparison:
+          description: "Others are ahead/better/healthier"
+          activation: "Subtle comparison, not attack"
+          example: "Your neighbor runs 5K every morning. You can barely climb the stairs."
+        hidden_shame:
+          description: "A problem they hide from others"
+          activation: "Name what they won't say out loud"
+          example: "You haven't worn shorts in 3 summers."
+      best_paired_with:
+        hooks: [question_hook, story_opening]
+        cta: [transformation_promise]
+      guardrails:
+        - "Always resolve shame with empowerment"
+        - "Never shame the person, only the situation"
+        - "Must feel like understanding, not judgment"
+
+    desire:
+      id: ET-07
+      name: "Desire"
+      power_level: "Medium"
+      description: "Wanting something better. Aspiration, ambition, appetite for improvement."
+      subtypes:
+        lifestyle_desire:
+          description: "Wanting a better daily experience"
+          activation: "Paint the transformed daily life in sensory detail"
+          example: "Imagine spring-cleaning your whole house without needing to sit down once"
+        status_desire:
+          description: "Wanting recognition or admiration"
+          activation: "Show how others will perceive the transformation"
+          example: "When your doctor asks 'what have you been doing?' -- that's when you'll know"
+        freedom_desire:
+          description: "Wanting liberation from constraint"
+          activation: "Contrast current limitation with future freedom"
+          example: "No more pill organizers. No more finger pricks. Just... living."
+      best_paired_with:
+        hooks: [story_opening, bold_statement, testimonial_lead]
+        cta: [aspiration_cta, direct_cta]
+
+    urgency:
+      id: ET-08
+      name: "Urgency"
+      power_level: "Medium"
+      description: "Time pressure that demands immediate action. Compresses decision-making."
+      subtypes:
+        deadline_urgency:
+          description: "External time limit"
+          activation: "Specific, credible deadline"
+          example: "This batch sells out by Friday. We won't restock until September."
+        deterioration_urgency:
+          description: "The problem gets worse with time"
+          activation: "Show the progression of inaction"
+          example: "Every month you wait, your cells become 2% more resistant."
+        opportunity_urgency:
+          description: "A window is closing"
+          activation: "Frame as rare opportunity"
+          example: "This research just went public. Prices will triple once the patent is filed."
+      best_paired_with:
+        hooks: [bold_statement, negative_warning, news_discovery]
+        cta: [deadline_cta, scarcity_cta]
+
+  emotional_engine_patterns:
+    fear_to_hope:
+      arc: "Fear -> Escalated stakes -> Worst case -> Solution -> Hope"
+      best_for: "Health, insurance, security"
+    curiosity_to_revelation:
+      arc: "Mystery -> Clues -> Partial reveal -> Full answer (behind CTA)"
+      best_for: "Info products, mechanism-based supplements"
+    anger_to_empowerment:
+      arc: "Injustice -> Named enemy -> Outrage peak -> Take control"
+      best_for: "Anti-establishment, disruption products"
+    shame_to_pride:
+      arc: "Social comparison -> Inadequacy -> Transformation possibility -> New identity"
+      best_for: "Beauty, fitness, status"
+    desire_to_urgency:
+      arc: "Aspiration -> Transformed life painted -> 'Imagine if' peak -> 'Act now or lose it'"
+      best_for: "Lifestyle products, courses, high-ticket"

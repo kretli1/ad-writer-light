@@ -1,0 +1,299 @@
+# Psychological Trigger Taxonomy
+# Adapted from Joe Sugarman's 30 Triggers + modern additions
+# Reference: Triggers by Joe Sugarman, Influence by Cialdini, Breakthrough Advertising by Schwartz
+
+triggers:
+
+  # ══════════════════════════════════════════════
+  # TRUST TRIGGERS (Build Credibility)
+  # ══════════════════════════════════════════════
+
+  authority:
+    id: TR-01
+    name: "Authority"
+    source: "Cialdini / Sugarman"
+    description: "People trust recognized experts, institutions, and credentials."
+    deployment: "Cite doctors, scientists, universities, or recognized institutions."
+    in_ads: "Dr. [Name] from [Institution] discovered... / Harvard study confirms..."
+    power: high
+
+  specificity:
+    id: TR-02
+    name: "Specificity"
+    source: "Sugarman / Halbert"
+    description: "Specific details signal truth. Vague claims signal fiction."
+    deployment: "Use exact numbers, dates, names, locations instead of approximations."
+    in_ads: "'94.7% of 2,341 participants' vs 'almost all participants'"
+    power: very_high
+
+  honesty:
+    id: TR-03
+    name: "Honesty / Admission"
+    source: "Sugarman"
+    description: "Admitting a flaw makes everything else more believable."
+    deployment: "Lead with a small negative before the big positive."
+    in_ads: "It tastes terrible. But it works better than anything I've tried in 20 years."
+    power: high
+
+  proof_of_value:
+    id: TR-04
+    name: "Proof of Value"
+    source: "Sugarman"
+    description: "Demonstrating value through comparison, anchoring, or demonstration."
+    deployment: "Compare the cost to alternatives, or anchor against a higher price."
+    in_ads: "Most people spend $300/month on supplements that don't work. This is $1.23/day."
+    power: high
+
+  social_proof:
+    id: TR-05
+    name: "Social Proof"
+    source: "Cialdini"
+    description: "People follow the actions of others, especially similar others."
+    deployment: "Show numbers of buyers, testimonials from relatable people, crowd behavior."
+    in_ads: "Join 47,312 Americans who already..."
+    power: very_high
+
+  # ══════════════════════════════════════════════
+  # DESIRE TRIGGERS (Create Wanting)
+  # ══════════════════════════════════════════════
+
+  curiosity:
+    id: TR-06
+    name: "Curiosity"
+    source: "Sugarman / Schwartz"
+    description: "Information gaps create an irresistible urge to fill them."
+    deployment: "Tease information without completing it. Open loops."
+    in_ads: "There's one reason your blood sugar won't stabilize. And it's not what you think."
+    power: very_high
+
+  desire_to_belong:
+    id: TR-07
+    name: "Desire to Belong"
+    source: "Sugarman / Cialdini"
+    description: "People want to be part of a group, tribe, or movement."
+    deployment: "Create in-group language. 'People like us' framing."
+    in_ads: "Join the community of people who refuse to accept 'just manage it' as an answer."
+    power: high
+
+  greed:
+    id: TR-08
+    name: "Greed / Getting a Deal"
+    source: "Sugarman"
+    description: "The desire to get more value than you're paying for."
+    deployment: "Show massive value-to-price ratio. Stack bonuses. Anchor high."
+    in_ads: "$297 worth of research, yours for $47 today."
+    power: high
+
+  exclusivity:
+    id: TR-09
+    name: "Exclusivity"
+    source: "Sugarman"
+    description: "Desire for things that are limited, exclusive, or not available to everyone."
+    deployment: "Frame as limited access, invitation-only, or special batch."
+    in_ads: "This batch was limited to 500 units. 317 are already claimed."
+    power: high
+
+  desire_to_collect:
+    id: TR-10
+    name: "Desire to Collect / Complete"
+    source: "Sugarman"
+    description: "The urge to complete a set or collect related items."
+    deployment: "Present as part of a system. 'Step 3 of 5' framing."
+    in_ads: "This is the final piece of the puzzle. Your morning routine, your diet, your exercise -- all optimized. Now optimize the one thing you've been missing."
+    power: medium
+
+  # ══════════════════════════════════════════════
+  # URGENCY TRIGGERS (Compress Decision)
+  # ══════════════════════════════════════════════
+
+  scarcity:
+    id: TR-11
+    name: "Scarcity"
+    source: "Cialdini"
+    description: "Limited availability increases perceived value and urgency."
+    deployment: "Real scarcity (limited stock, seasonal, capacity). Never fake scarcity."
+    in_ads: "Only 47 bottles remaining from this batch."
+    power: very_high
+
+  urgency:
+    id: TR-12
+    name: "Time Urgency"
+    source: "Kennedy / Sugarman"
+    description: "Deadlines compress decision-making and prevent procrastination."
+    deployment: "Specific, credible deadline. Reason WHY it's time-limited."
+    in_ads: "This pricing ends Friday at midnight. After that, it goes back to $97."
+    power: high
+
+  fear_of_loss:
+    id: TR-13
+    name: "Fear of Loss"
+    source: "Kahneman / Sugarman"
+    description: "Losing something is 2x more motivating than gaining something equivalent."
+    deployment: "Frame inaction as a loss, not action as a gain."
+    in_ads: "Every day you wait, your cells become more resistant. The window is closing."
+    power: very_high
+
+  instant_gratification:
+    id: TR-14
+    name: "Instant Gratification"
+    source: "Sugarman"
+    description: "People prefer immediate rewards over delayed ones."
+    deployment: "Emphasize how quickly they'll see/feel results."
+    in_ads: "Most people feel the difference within the first 48 hours."
+    power: high
+
+  # ══════════════════════════════════════════════
+  # EMOTIONAL TRIGGERS (Feel Something)
+  # ══════════════════════════════════════════════
+
+  storytelling:
+    id: TR-15
+    name: "Storytelling"
+    source: "Collier / Halbert"
+    description: "Stories bypass rational resistance and engage the emotional brain."
+    deployment: "Open with a story. Use specific characters, settings, and moments."
+    in_ads: "When Sarah collapsed in her kitchen at 6am, she had no idea..."
+    power: very_high
+
+  mental_engagement:
+    id: TR-16
+    name: "Mental Engagement / Involvement"
+    source: "Sugarman"
+    description: "Getting the reader to mentally participate increases commitment."
+    deployment: "Ask them to imagine, remember, or visualize something specific."
+    in_ads: "Close your eyes. Imagine waking up tomorrow with energy you haven't felt in years."
+    power: high
+
+  guilt:
+    id: TR-17
+    name: "Guilt"
+    source: "Classic DR"
+    description: "Obligation to act because of what you've already received or who depends on you."
+    deployment: "Reference family, dependents, or value already given."
+    in_ads: "Your grandkids want you at their graduation. You owe it to them to try."
+    power: medium_high
+
+  flattery:
+    id: TR-18
+    name: "Flattery / Identity Reinforcement"
+    source: "Sugarman"
+    description: "People buy to confirm the identity they want to project."
+    deployment: "Affirm who they are or want to be."
+    in_ads: "You're not the kind of person who accepts 'just manage it' as an answer."
+    power: medium
+
+  # ══════════════════════════════════════════════
+  # LOGIC TRIGGERS (Justify the Decision)
+  # ══════════════════════════════════════════════
+
+  reason_why:
+    id: TR-19
+    name: "Reason Why"
+    source: "Schwartz / Kennedy"
+    description: "People need a reason to justify emotional decisions. Any reason works."
+    deployment: "Explain WHY the offer exists, WHY it's priced this way, WHY now."
+    in_ads: "We're selling at cost because this is our first US batch and we need 1,000 reviews."
+    power: high
+
+  consistency:
+    id: TR-20
+    name: "Consistency / Commitment"
+    source: "Cialdini"
+    description: "People act consistently with their prior commitments and self-image."
+    deployment: "Get micro-commitments (click, read, agree) before the big ask."
+    in_ads: "If you've read this far, you already know something needs to change."
+    power: medium_high
+
+  linking:
+    id: TR-21
+    name: "Linking / Association"
+    source: "Sugarman"
+    description: "Associate product with something already trusted, desired, or familiar."
+    deployment: "Link to known brands, celebrities, institutions, or experiences."
+    in_ads: "The same compound used by NASA astronauts to maintain bone density in space."
+    power: high
+
+  risk_reversal:
+    id: TR-22
+    name: "Risk Reversal"
+    source: "Kennedy / Bencivenga"
+    description: "Remove all risk from the buyer. Transfer it to the seller."
+    deployment: "Money-back guarantee, free trial, pay-only-if-it-works."
+    in_ads: "Try it for 90 days. If your numbers don't improve, you pay nothing."
+    power: very_high
+
+  simplicity:
+    id: TR-23
+    name: "Simplicity"
+    source: "Sugarman / Carlton"
+    description: "Simple solutions are more believable and more desirable than complex ones."
+    deployment: "Emphasize ease: one pill, 30 seconds, no changes needed."
+    in_ads: "One capsule. Every morning. That's it."
+    power: high
+
+  contrast:
+    id: TR-24
+    name: "Contrast"
+    source: "Cialdini"
+    description: "Things look different when placed next to their opposite."
+    deployment: "Compare before/after, with/without, expensive/cheap, hard/easy."
+    in_ads: "While others spend $300/month on 6 different supplements, you take one capsule for $1.23/day."
+    power: high
+
+  # ══════════════════════════════════════════════
+  # ADVANCED TRIGGERS
+  # ══════════════════════════════════════════════
+
+  pattern_interrupt:
+    id: TR-25
+    name: "Pattern Interrupt"
+    source: "NLP / Modern DR"
+    description: "Breaking expected patterns forces conscious attention."
+    deployment: "Say something unexpected. Start where no one else starts."
+    in_ads: "Your pancreas is working a double shift. And it's about to quit."
+    power: high
+
+  future_pacing:
+    id: TR-26
+    name: "Future Pacing"
+    source: "NLP / Kern"
+    description: "Help the reader experience the future result in their imagination."
+    deployment: "Use 'imagine' or 'picture this' to create a vivid mental movie."
+    in_ads: "Picture this: 6 months from now, your doctor looks at your bloodwork and says 'whatever you're doing, keep doing it.'"
+    power: high
+
+  enemy_naming:
+    id: TR-27
+    name: "Common Enemy"
+    source: "Kennedy / Political copy"
+    description: "Unite the reader against a shared enemy."
+    deployment: "Name the villain: Big Pharma, the industry, misinformation, a specific ingredient."
+    in_ads: "Big Pharma doesn't want you to know about this $3 kitchen ingredient."
+    power: high
+
+  reciprocity:
+    id: TR-28
+    name: "Reciprocity"
+    source: "Cialdini"
+    description: "When you give something valuable first, people feel obligated to give back."
+    deployment: "Lead with free value (tip, insight, resource) before asking."
+    in_ads: "Here's a free tip that will lower your morning glucose by 10-15 points... [value first, then sell]"
+    power: medium_high
+
+  liking:
+    id: TR-29
+    name: "Liking / Relatability"
+    source: "Cialdini"
+    description: "People buy from people they like and relate to."
+    deployment: "Be human. Show vulnerability. Use humor. Mirror their language."
+    in_ads: "Look, I'm not a doctor. I'm a 54-year-old dad who was sick of feeling sick."
+    power: medium_high
+
+  novelty:
+    id: TR-30
+    name: "Novelty"
+    source: "Sugarman / Schwartz"
+    description: "New things activate dopamine. New = exciting = worth attention."
+    deployment: "Frame as new discovery, new research, new formulation, new approach."
+    in_ads: "NEW: The 2024 formulation that fixed the one flaw in the original."
+    power: high
