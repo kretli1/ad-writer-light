@@ -1,6 +1,8 @@
 # Ad Writer LIGHT
 
-Squad de copy para anúncios de Meta Ads. Você cola seus anúncios campeões, escolhe um modo, e recebe **1 anúncio novo pronto pra rodar** — passado por 7 camadas de refinamento.
+Squad de copy para anúncios de Meta Ads. Você cola seus anúncios campeões, escolhe um modo, e recebe anúncios prontos pra rodar — cada um passado pelas 7 camadas de refinamento.
+
+São **6 modos** no total: 3 single (1 anúncio por execução) e 3 batch (de 1 a 30 anúncios por execução, cada um com qualidade vertical completa, em pasta dedicada com `SUMMARY.md`).
 
 Saída sempre em **inglês americano (US)**, formato de **voiceover** (narração falada), pronto pra alimentar gerador de vídeo ou colar no Ads Manager.
 
@@ -28,15 +30,17 @@ Depois disso, abra o Claude Code no projeto destino e digite:
 /ad-writer-light:agents:ad-writer-light-chief
 ```
 
-O orquestrador aparece e mostra os 3 modos.
+O orquestrador aparece e mostra os 6 modos (3 single + 3 batch).
 
 > Se preferir instalar manualmente, basta copiar o conteúdo deste repo para `squads/ad-writer-light/` E também para `.claude/commands/ad-writer-light/` no seu projeto Claude Code.
 
 ---
 
-## Os 3 modos
+## Os modos
 
-Cada comando faz 1 anúncio do início ao fim, em modo automático. Sem perguntas no meio.
+São 6 modos: 3 single (1 anúncio) e 3 batch (N anúncios, 1 a 30). Os 3 single fazem 1 anúncio do início ao fim, em modo automático, sem perguntas no meio. Os 3 batch rodam N execuções verticais independentes — mesmo motor, mesma qualidade por anúncio, em uma pasta dedicada com `SUMMARY.md` agregando notas e top 3.
+
+## Modos single (1 anúncio)
 
 ### `*solo-generate {nicho}` — *o caminho seguro*
 
@@ -62,6 +66,63 @@ Crio 1 anúncio agressivo de verdade: promessas de cura, vilão pra atacar (Big 
 
 - **Usa quando:** você roda em allowlist, advertorial, ou plataforma que aceita esse tom. Maior CTR, maior risco de ban.
 - **Pense como:** arma nuclear — devasta no alvo certo, queima tudo no alvo errado.
+
+---
+
+## Modos batch (N anúncios, 1-30)
+
+Cada modo single tem versão **`-batch {N}`**. Mesmo motor, mesma qualidade vertical por anúncio — só que em N execuções independentes em uma pasta dedicada, com um `SUMMARY.md` agregando scores e top 3 ao final.
+
+**Por que existe:** quando você quer 10 anúncios prontos pra subir de uma vez, sem ter que rodar o single 10 vezes manualmente. Cada iteração ainda é uma execução vertical completa — não é "10 anúncios com qualidade diluída", é "10 anúncios cada um com qualidade de single".
+
+**Aviso de budget:** batches com N > 15 disparam soft-warning (cada anúncio é uma execução vertical completa, então 20 anúncios = 20× o custo de um single). Sexy-batch com N > 20 dispara hard-warning porque o espaço de Power Combos satura (o nicho tem 14 triggers totais).
+
+### `*solo-generate-batch {nicho} {N}` — *N caminhos seguros*
+
+N anúncios frescos, cada um com um cérebro copywriter diferente (rotação entre Halbert, Schwartz, Bencivenga, etc). Aberturas de hook distintas entre as iterações.
+
+- **Usa quando:** quer um arsenal inicial de anúncios pra um nicho novo.
+- **Pense como:** clonar o vencedor com 10 roupas diferentes, todas no mesmo padrão de excelência.
+
+### `*solo-transmute-batch {nicho} {N}` — *N caminhos criativos*
+
+N anúncios transmutados, ciclando pelo pool de referências (iteração K usa referência `#((K-1) mod ref_count) + 1`). Garante cobertura ampla das suas referências campeãs.
+
+- **Usa quando:** já tem um set de campeões maduro e quer 10 transmutações cobrindo ângulos diferentes.
+- **Pense como:** 10 covers da mesma playlist, cada cover puxando uma música diferente.
+- **Aviso:** se N não for múltiplo do número de referências, algumas referências serão transmutadas mais que outras (soft-warn, não bloqueia).
+
+### `*solo-sexy-batch {nicho} {N}` — *N caminhos sem freios*
+
+N anúncios sexy, cada um com 1 Power Combo único (drawn dos winning combos do nicho primeiro, depois absent_combos, depois novel combos). Cobertura dos 14 triggers do Sexy Canvas quando `N >= 7`. Decode roda **1 vez só** para o batch todo (não N vezes).
+
+- **Usa quando:** quer um arsenal sexy diverso (Rebel + Seducer + Magician + ...) numa tacada só.
+- **Pense como:** 10 armas nucleares, cada uma calibrada pra uma frequência emocional diferente.
+
+### Saídas dos batches
+
+Cada batch cria uma pasta dedicada com N arquivos + 1 `SUMMARY.md`:
+
+```
+squads/ad-writer-light/output/{nicho}/solo-generate-batch-{timestamp}/
+├── ad-01-gen.md
+├── ad-02-gen.md
+├── ...
+├── ad-NN-gen.md
+└── SUMMARY.md   ← aggregate scores, top 3, lista de cérebros usados
+
+squads/ad-writer-light/output/{nicho}/solo-transmute-batch-{timestamp}/
+├── ad-01-tmt01.md   ← iteração 1, referência #1
+├── ad-02-tmt02.md   ← iteração 2, referência #2
+├── ...
+└── SUMMARY.md
+
+squads/ad-writer-light/output/{nicho}/solo-sexy-batch-{timestamp}/
+├── ad-01-sexy.md   ← combo #1 (ex: The Rebel)
+├── ad-02-sexy.md   ← combo #2 (ex: The Seducer)
+├── ...
+└── SUMMARY.md   ← cobertura de triggers, archetypes, top 3 por Combo Coherence
+```
 
 ---
 
@@ -151,7 +212,10 @@ seu-projeto-claude-code/
         ├── input/                ← VOCÊ MEXE: cola seus anúncios campeões aqui
         │   └── {nicho}/reference-ads.md
         ├── output/               ← O SQUAD CRIA: anúncios prontos saem aqui
-        │   └── {nicho}/solo-{modo}-{timestamp}/ad-copy.md
+        │   ├── {nicho}/solo-{modo}-{timestamp}/ad-copy.md        ← single (1 ad)
+        │   └── {nicho}/solo-{modo}-batch-{timestamp}/            ← batch (N ads + SUMMARY.md)
+        │       ├── ad-NN-{tag}.md
+        │       └── SUMMARY.md
         ├── data/                 ← O SQUAD CRIA: análises automáticas dos seus anúncios
         │   └── {nicho}/...
         ├── agents/               ← Não mexer (cérebros do squad)
@@ -199,8 +263,8 @@ Essas regras estão dentro do squad para garantir consistência. Boa saber que e
 ## Não recomendado
 
 - ❌ Tentar usar como "rebuilder" pra anúncios fracos — esse squad só CRIA, não conserta.
-- ❌ Rodar em lote (10 anúncios de uma vez) — esse squad é vertical de propósito (1 anúncio, máxima qualidade). Pra batch, você roda o comando N vezes.
 - ❌ Editar os arquivos dentro de `agents/`, `tasks/`, `data/{nicho}/` no meio de uma execução — você pode corromper o estado.
+- ❌ Rodar batches gigantes "porque parece barato" — cada iteração é uma execução vertical completa. `*solo-generate-batch nicho 30` custa o equivalente a 30× um single. O soft-warning em N > 15 existe por isso. Comece com N pequeno (5-10) e escala conforme valida.
 
 ---
 

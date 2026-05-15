@@ -162,6 +162,12 @@ steps:
           (the niche-winning combo, highest priority). Store it as pre_assigned_combo:
           combo_name, triggers, archetype, archetype_voice, suggested_mechanism,
           hook_trigger_assignment, strategic_note.
+
+          EXCEPTION: if this solo run was invoked from *solo-sexy-batch with a
+          `pre_assigned_combo` already provided by the batch orchestrator, SKIP
+          the brief lookup and use the injected combo directly. The batch builds
+          a per-iteration combo plan upstream so that every ad in the batch
+          carries a distinct Power Combo.
       - action: log
         message: "INPUT-GATE PASSED. Source: sexy. Combo: {combo_name} ({triggers}). Archetype: {archetype}. Layers: all 7 in fullsend order."
 
@@ -200,6 +206,12 @@ steps:
         instruction: |
           Create run folder: output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/
           Write working file: output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/ad-copy-working.md
+
+          EXCEPTION: if this solo run was invoked from *solo-sexy-batch with an
+          `output_override` (which points to a file inside the batch folder,
+          e.g., output/{niche}/solo-sexy-batch-{ts}/ad-{NN}-sexy.md), SKIP folder
+          creation and write the working file directly to the overridden path.
+          The batch orchestrator created the batch folder ONCE for the whole run.
 
           Header:
           ```
@@ -539,6 +551,12 @@ steps:
       - action: rename
         from: "output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/ad-copy-working.md"
         to: "output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/ad-copy.md"
+        note: |
+          EXCEPTION: if this solo run was invoked from *solo-sexy-batch with an
+          `output_override`, the working file already lives at the overridden
+          path (e.g., output/{niche}/solo-sexy-batch-{ts}/ad-{NN}-sexy.md) and
+          IS the final filename. SKIP the rename entirely. The batch orchestrator
+          will produce the SUMMARY.md after all iterations complete.
 
       - action: present
         content: |

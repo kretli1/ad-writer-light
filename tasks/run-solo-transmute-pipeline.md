@@ -195,6 +195,13 @@ steps:
           Create the run folder: output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/
           Write to: output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy-working.md
 
+          EXCEPTION: if this solo run was invoked from *solo-transmute-batch with
+          an `output_override` (which points to a file inside the batch folder,
+          e.g., output/{niche}/solo-transmute-batch-{ts}/ad-{NN}-tmt{NN}.md), SKIP
+          folder creation and write the working file directly to the overridden
+          path. The batch orchestrator created the batch folder ONCE for the
+          whole run.
+
           Header format:
           ```
           # Solo Transmute Pipeline Working File
@@ -317,6 +324,12 @@ steps:
       - action: rename
         from: "output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy-working.md"
         to: "output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy.md"
+        note: |
+          EXCEPTION: if this solo run was invoked from *solo-transmute-batch with
+          an `output_override`, the working file already lives at the overridden
+          path (e.g., output/{niche}/solo-transmute-batch-{ts}/ad-{NN}-tmt{NN}.md)
+          and IS the final filename. SKIP the rename entirely. The batch
+          orchestrator will produce the SUMMARY.md after all iterations complete.
 
       - action: present
         content: |

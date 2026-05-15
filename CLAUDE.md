@@ -1,6 +1,6 @@
 ﻿# ad-writer-light Squad
 
-> Vertical solo ad-writing squad. 3 commands. Each command runs one vertical solo pipeline (1 ad through all 7 layers at standalone depth). No batches, no horizontal pipelines, no isolated revisions, no rebuilds.
+> Vertical solo ad-writing squad. 6 commands (3 single + 3 batch). Every command runs one or more vertical solo pipelines, each at standalone depth. Batches are N independent vertical runs (NOT a horizontal pipeline). No isolated revisions, no rebuilds.
 
 ## Quick Reference
 
@@ -8,8 +8,11 @@
 - **SOLO-GENERATE:** `*solo-generate {niche}` — 1 ad (Invisible Structure) + all 7 layers (hook → body → cta → upgrade → pictures → loops → triggers) at standalone depth. Output: `output/{niche}/solo-generate-{YYYYMMDD-HHmm}/ad-copy.md`
 - **SOLO-TRANSMUTE:** `*solo-transmute {niche} [{ref_index}]` — 1 ad transmuted against reference #{ref_index} (**default: RANDOM** reference from the pool; pass an explicit integer to override) + all 7 layers. Output: `output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy.md`
 - **SOLO-SEXY:** `*solo-sexy {niche}` — 1 sexy ad (1 unique Power Combo) + all 7 layers. Hook/body/cta/upgrade DO run on sexy output here, gated by SEXY PRESERVATION RULES (see Trade-off section). Output: `output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/ad-copy.md`
+- **SOLO-GENERATE-BATCH:** `*solo-generate-batch {niche} {count}` — N independent vertical solo-generate runs (count 1-30). Lead brain rotates across iterations; opening hook wording differs per iteration. Each ad gets all 7 layers at standalone depth. Output folder: `output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-gen.md` + `SUMMARY.md`.
+- **SOLO-TRANSMUTE-BATCH:** `*solo-transmute-batch {niche} {count}` — N independent vertical solo-transmute runs (count 1-30). Iteration K maps to reference `#((K-1) mod ref_count) + 1`. Each ad gets all 7 layers. Output folder: `output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-tmt{NN}.md` + `SUMMARY.md`. Soft-warn if count not multiple of ref_count.
+- **SOLO-SEXY-BATCH:** `*solo-sexy-batch {niche} {count}` — N independent vertical solo-sexy runs (count 1-30). Sexy Canvas decode runs ONCE for the whole batch. Each iteration uses 1 unique Power Combo (winning → absent → synthesized); all 7 layers per iteration with SEXY PRESERVATION RULES + Combo Coherence /10 re-eval. Format B with 4 hooks per ad. Output folder: `output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-sexy.md` + `SUMMARY.md`.
 - **Utilities:** `*niches` (list niches in input/) · `*help` (show this menu)
-- **Mode:** YOLO after niche is confirmed — zero user interaction during execution
+- **Mode:** YOLO after niche and count are confirmed — zero user interaction during execution
 - **Niche-agnostic:** Works with ANY niche. Everything is organized by niche folder.
 
 ## Trade-off: Sexy + 7 Layers
@@ -140,17 +143,23 @@ Every layer must stay within `[0.80 × target, 1.20 × target]` after applying. 
 
 ```
 input/{niche}/reference-ads.md                                              # 10+ winning ads pasted by user
-data/{niche}/pattern-analysis.yaml                                          # 8-layer decode (auto-created by *solo-generate / *solo-transmute)
+data/{niche}/pattern-analysis.yaml                                          # 8-layer decode (auto-created by *solo-generate / *solo-transmute and their batch variants)
 data/{niche}/synthesis-brief.md                                             # Emotional blueprint (auto-created)
 data/{niche}/sub-personas.yaml                                              # Sub-persona profiles (auto-created by upgrade layer)
-data/{niche}/sexy-canvas-analysis.yaml                                      # 14-trigger map per ref + Power Combos (auto-created by *solo-sexy)
+data/{niche}/sexy-canvas-analysis.yaml                                      # 14-trigger map per ref + Power Combos (auto-created by *solo-sexy / *solo-sexy-batch)
 data/{niche}/sexy-synthesis-brief.md                                        # Sexy generation brief (auto-created)
-output/{niche}/solo-generate-{YYYYMMDD-HHmm}/ad-copy.md                     # *solo-generate output
-output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy.md            # *solo-transmute output (NN = zero-padded ref_index)
-output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/ad-copy.md                         # *solo-sexy output
+output/{niche}/solo-generate-{YYYYMMDD-HHmm}/ad-copy.md                     # *solo-generate output (1 ad)
+output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy.md            # *solo-transmute output (1 ad; NN = zero-padded ref_index)
+output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/ad-copy.md                         # *solo-sexy output (1 ad)
+output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/ad-{NN}-gen.md           # *solo-generate-batch per-iteration files (N ads)
+output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/SUMMARY.md               # *solo-generate-batch index file
+output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/ad-{NN}-tmt{NN}.md      # *solo-transmute-batch per-iteration files (N ads)
+output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/SUMMARY.md              # *solo-transmute-batch index file
+output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/ad-{NN}-sexy.md              # *solo-sexy-batch per-iteration files (N ads, 1 unique Power Combo each)
+output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/SUMMARY.md                   # *solo-sexy-batch index file
 ```
 
-Each run creates its own folder. Final file is always `ad-copy.md`.
+Single runs create folders containing a single `ad-copy.md`. Batch runs create dedicated batch folders containing N per-iteration files + `SUMMARY.md`.
 
 ## CRITICAL: Revision Philosophy — Diagnose → Strengthen
 
@@ -196,9 +205,10 @@ The skill system loads from `.claude/commands/ad-writer-light/`, NOT from `squad
 
 ## Key Rules (TL;DR)
 
-- **3 commands only:** `*solo-generate`, `*solo-transmute`, `*solo-sexy`. Plus utilities `*niches`, `*help`.
-- **All 3 commands run the same 7 layers vertically.** No flags, no subsets, no pauses.
-- **YOLO after niche confirmed.** Zero questions during execution.
+- **6 commands:** 3 single (`*solo-generate`, `*solo-transmute`, `*solo-sexy`) + 3 batch (`*solo-generate-batch`, `*solo-transmute-batch`, `*solo-sexy-batch`). Plus utilities `*niches`, `*help`.
+- **All commands run the same 7 layers vertically.** Singles run once on 1 ad; batches run N independent times (count 1-30), each iteration is a full vertical solo run at standalone depth.
+- **YOLO after niche (and count, for batches) confirmed.** Zero questions during execution.
 - **English-only output.** Format A/B labels mandatory. Voiceover rules. Zero standalone digits (medical acronyms exempt). Zero em-dashes. Default button "Learn More". Mechanism names from references.
-- **Sexy mode:** applies hook/body/cta/upgrade with SEXY PRESERVATION RULES (preserves Power Combo coherence).
-- **No rebuilds, no batches, no horizontal pipelines, no isolated revisions.** This squad is solo-vertical only by design.
+- **Sexy mode:** applies hook/body/cta/upgrade with SEXY PRESERVATION RULES (preserves Power Combo coherence). Sexy-batch decode runs ONCE; each iteration uses 1 unique Power Combo (winning → absent → synthesized).
+- **Batch isolation:** every iteration in a batch is an INDEPENDENT vertical solo run (no shared working file, no cross-iteration context dilution). Diversity rules enforced at batch level: lead brain rotation, opening hook uniqueness, mechanism rotation, combo uniqueness (sexy). Soft-warn if count > 15.
+- **No rebuilds, no horizontal pipelines, no isolated revisions.** This squad is solo-vertical only by design — batches are N verticals stacked, not a horizontal pipeline.
