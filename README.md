@@ -184,9 +184,14 @@ Ou simplesmente:
 @ad-writer-light-chief
 ```
 
-Quando ele aparecer, escolha um dos 3 modos. Exemplo:
+Quando ele aparecer, escolha um dos 6 modos (3 single + 3 batch). Exemplo single:
 ```
 *solo-generate diabetes
+```
+
+Ou um batch de 10 ads:
+```
+*solo-generate-batch diabetes 10
 ```
 
 ### 3. Pegue o anúncio pronto
