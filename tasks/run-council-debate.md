@@ -177,7 +177,7 @@ task:
           color/shape/size references. Translation is faithful to the approved PT content — same hooks,
           same body, same CTA, just rendered in market-ready US English.
         - Judge enforces the ad-quality-gate OUTPUT subset on refined-ad-en.md
-          (OG-02, OG-02b, OG-02c, OG-03, OG-04, OG-06, OG-09, OG-10, OG-11, OG-12, OG-13;
+          (OG-02, OG-02b, OG-02c, OG-03, OG-04, OG-06, OG-09, OG-10, OG-11, OG-12, OG-13, OG-14;
           skip OG-01/OG-05/OG-07). Fix and re-check on any fail before finalizing.
         - Keep BOTH files (refined-ad-pt.md review draft + refined-ad-en.md final). Report both paths.
 

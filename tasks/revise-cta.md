@@ -109,11 +109,25 @@ task:
 #      not like someone switched on "CTA mode." Blend techniques, invent new
 #      ones, or use none at all if the body's momentum carries naturally.
 #
-#   5. URGENCY MUST FEEL REAL OR NOT EXIST.
-#      Fake urgency ("Only 3 spots left!" on an evergreen video) destroys
-#      trust built by the body. If there's no genuine urgency, use
-#      CONSEQUENCE urgency (cost of inaction) or CURIOSITY (what they'll
-#      miss learning) instead of manufactured scarcity. Authenticity > tactics.
+#   5. URGENCY/SCARCITY MUST ALWAYS CARRY A CREDIBLE, STATED REASON (NON-NEGOTIABLE).
+#      EVERY time the copy invokes scarcity or urgency ("limited", "closing soon",
+#      "last chance", "they keep taking this down", "act now"), it MUST be accompanied
+#      by a believable, clear, easy-to-explain WHY — a reason the listener can grasp
+#      in one breath and would find plausible. Naked urgency with no reason ("Only 3
+#      spots left!" on an evergreen video) destroys the trust built by the body.
+#      The reason must be CONCRETE and grounded in the offer's reality:
+#        - Temporal: WHY this deadline? ("the free access window closes when the
+#          advertorial comes down", "the price goes back up after the launch test")
+#        - Scarcity: WHY limited? ("each batch is hand-made", "we only onboard X per
+#          week so support stays personal", "the supplier caps our allocation")
+#        - Censorship/Removal: WHY removed? ("the platform flags the claim", "industry
+#          pressure", "it keeps getting reported") — the reason must be statable, not vague.
+#        - Consequence: WHY worse over time? ("each week the damage compounds in the dermis")
+#      If you CANNOT articulate a credible reason for a given urgency/scarcity claim,
+#      DELETE that claim and fall back to CONSEQUENCE urgency (cost of inaction) or
+#      CURIOSITY (what they'll miss learning) — both of which carry their own built-in
+#      reason. Authenticity > tactics. A reason-backed soft urgency beats a reason-less
+#      hard one every time. `[[feedback_justified_scarcity_urgency]]`
 #
 #   6. VARIETY ACROSS THE BATCH MATTERS MORE THAN INDIVIDUAL PERFECTION.
 #      If all 3 variations for every ad use CTA Inception with censorship

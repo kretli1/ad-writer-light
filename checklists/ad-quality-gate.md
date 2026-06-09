@@ -229,6 +229,13 @@ gates:
         on_fail: RETRY
         message: "Ad {N} lost hook format. Input had {input_hook_count} hooks, output has {output_hook_count}. Hook count must be preserved."
 
+      - id: OG-14
+        name: "Justified scarcity/urgency"
+        test: "EVERY scarcity or urgency claim in the ad (temporal deadline, limited quantity, censorship/removal, 'act now', 'closing soon', 'last chance', 'they keep taking this down', etc.) is paired with a credible, clear, easy-to-explain REASON the listener can grasp in one breath and find plausible. A reason-less urgency/scarcity claim FAILS."
+        scope: "Ad text only (hook, body, CTA). Consequence-of-inaction and curiosity carry their own built-in reason and pass automatically."
+        on_fail: RETRY
+        message: "Ad {N} uses scarcity/urgency claim '{claim}' with no stated reason. Either add a credible WHY or remove the claim (fall back to consequence/curiosity urgency)."
+
     pass_criteria: "ALL checks must pass."
     retry_policy:
       max_retries: 2

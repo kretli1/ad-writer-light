@@ -579,6 +579,20 @@ framework:
   #   Function: Make inaction feel more dangerous than action
   #   Best in: Agitation block (consequence dimension), CTA
   #
+  # ─────────────────────────────────────────────────
+  # MANDATORY REASON RULE (NON-NEGOTIABLE) — applies to ALL of Category 9:
+  #   EVERY urgency/scarcity trigger you inject MUST be paired with a credible,
+  #   clear, easy-to-explain WHY. Never drop a bare scarcity/urgency word ("limited",
+  #   "closing soon", "they keep taking it down") without an adjacent reason the
+  #   listener can grasp in one breath and find plausible.
+  #     - 9.1 Temporal: state WHY the deadline exists (access window closes, launch test ends).
+  #     - 9.2 Scarcity: state WHY supply is limited (hand-made batches, weekly onboarding cap, supplier allocation).
+  #     - 9.3 Censorship: state WHY it gets removed (platform flags the claim, industry pressure, reported).
+  #     - 9.4 Consequence: state WHY it worsens (damage compounds, point of no return nears).
+  #   If no credible reason can be stated for a claim, DELETE the claim — do not ship
+  #   reason-less urgency. `[[feedback_justified_scarcity_urgency]]`
+  # ─────────────────────────────────────────────────
+  #
   # WHERE URGENCY TRIGGERS BELONG:
   #   - Agitation block: consequence urgency (9.4) — "each day you wait..."
   #   - CTA (primary): all four types, stacked (minimum two types)
