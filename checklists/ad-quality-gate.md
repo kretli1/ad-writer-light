@@ -112,6 +112,23 @@ gates:
     severity: hard
     description: "Validates that generated ad copies meet all quality standards."
 
+    cross_niche_scope: |
+      CROSS-TRANSMUTE SCOPING (applies only to *cross-transmute / *cross-transmute-batch):
+      In cross-niche mode the "reference ads" that OG-04 and OG-07 test against are the
+      TARGET niche references, NOT the source champion.
+      - OG-04 (mechanism names from input): every mechanism name MUST trace to
+        input/{target_niche}/reference-ads.md. A mechanism that only appears in the
+        source niche (or the source champion) FAILS — it is treated as invented for the
+        target. No source-niche mechanism names are allowed in the output.
+      - OG-07 (originality vs references): textual similarity is measured against BOTH
+        the source champion AND the target references. The output inherits the source
+        STRUCTURE by design, but the wording must be < 40% similar to the source champion
+        (full re-expression in target vocabulary) and < 40% similar to any target reference.
+      - ADDITIONAL cross-niche check (RESIDUE): the output must contain ZERO source-niche
+        residue — no source mechanism, villain, pain, or proof detail. Enforced by the
+        cross-transmute pipeline FINAL-GATE; on fail, re-anchor on source-spine.md + the
+        CROSS-NICHE MAPPING TABLE and retry the offending layer.
+
     checks:
       - id: OG-01
         name: "Ad count"

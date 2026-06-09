@@ -76,6 +76,21 @@ agents:
     role: upgrader
     model: opus
 
+  # --- Council agents ---
+  - id: podcast-decoder
+    file: agents/council/podcast-decoder.md
+    tier: 1
+    role: analyst
+    model: opus
+
+  - id: council-judge
+    file: agents/council/council-judge.md
+    tier: 2
+    role: judge
+    model: opus
+  # council-{name}.md clones are runtime-scaffolded by *clone-copywriter and
+  # discovered by glob at council time; they are NOT registered here.
+
 # Task Registry (only solo entry-points are exposed as commands; phase tasks are loaded by pipelines)
 tasks:
   - id: run-solo-generate-pipeline
@@ -95,3 +110,29 @@ tasks:
     agent: ad-writer-light-chief
     phase: "all"
     command: "*solo-sexy"
+
+  # --- Cross-niche tasks ---
+  - id: run-cross-transmute-pipeline
+    file: tasks/run-cross-transmute-pipeline.md
+    agent: ad-writer-light-chief
+    phase: "all"
+    command: "*cross-transmute"
+
+  - id: run-cross-transmute-batch-pipeline
+    file: tasks/run-cross-transmute-batch-pipeline.md
+    agent: ad-writer-light-chief
+    phase: "all"
+    command: "*cross-transmute-batch"
+
+  # --- Council tasks ---
+  - id: decode-podcast
+    file: tasks/decode-podcast.md
+    agent: podcast-decoder
+    phase: "all"
+    command: "*clone-copywriter"
+
+  - id: run-council-debate
+    file: tasks/run-council-debate.md
+    agent: ad-writer-light-chief
+    phase: "all"
+    command: "*council"

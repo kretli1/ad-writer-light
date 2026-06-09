@@ -1,6 +1,6 @@
 ﻿# ad-writer-light Squad
 
-> Vertical solo ad-writing squad. 6 commands (3 single + 3 batch). Every command runs one or more vertical solo pipelines, each at standalone depth. Batches are N independent vertical runs (NOT a horizontal pipeline). No isolated revisions, no rebuilds.
+> Vertical solo ad-writing squad. 6 same-niche generation commands (3 single + 3 batch) + 1 cross-niche mode (`*cross-transmute`, single + batch). Every command runs one or more vertical solo pipelines, each at standalone depth. Batches are N independent vertical runs (NOT a horizontal pipeline). No isolated revisions, no rebuilds.
 
 ## Quick Reference
 
@@ -11,9 +11,29 @@
 - **SOLO-GENERATE-BATCH:** `*solo-generate-batch {niche} {count}` — N independent vertical solo-generate runs (count 1-30). Lead brain rotates across iterations; opening hook wording differs per iteration. Each ad gets all 7 layers at standalone depth. Output folder: `output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-gen.md` + `SUMMARY.md`.
 - **SOLO-TRANSMUTE-BATCH:** `*solo-transmute-batch {niche} {count}` — N independent vertical solo-transmute runs (count 1-30). Iteration K maps to reference `#((K-1) mod ref_count) + 1`. Each ad gets all 7 layers. Output folder: `output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-tmt{NN}.md` + `SUMMARY.md`. Soft-warn if count not multiple of ref_count.
 - **SOLO-SEXY-BATCH:** `*solo-sexy-batch {niche} {count}` — N independent vertical solo-sexy runs (count 1-30). Sexy Canvas decode runs ONCE for the whole batch. Each iteration uses 1 unique Power Combo (winning → absent → synthesized); all 7 layers per iteration with SEXY PRESERVATION RULES + Combo Coherence /10 re-eval. Format B with 4 hooks per ad. Output folder: `output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-sexy.md` + `SUMMARY.md`.
+- **CROSS-TRANSMUTE (cross-niche):** `*cross-transmute {source_niche} {target_niche}` — port 1 champion ad from a SOURCE niche to a DIFFERENT TARGET niche. Source supplies the invisible STRUCTURE + FORMAT only (decoded into `source-spine.md`); all audience-facing vocabulary (mechanisms/avatar/villains/proof/CTA, power words, length band) comes from the TARGET niche. After acquire the operating niche is the target for all 7 layers. Requires `input/{source_niche}/champion-ad.md` AND a decoded `input/{target_niche}/reference-ads.md`. Output: `output/{target_niche}/cross-transmute-{YYYYMMDD-HHmm}-from-{source_niche}/ad-copy.md` (+ `source-spine.md`).
+- **CROSS-TRANSMUTE-BATCH:** `*cross-transmute-batch {source_niche} {target_niche} {count}` — N independent cross-transmute runs (count 1-30) from the SAME champion into the SAME target niche. Source spine decoded ONCE and shared; lead brain + target mechanism angle rotate per iteration. Output folder: `output/{target_niche}/cross-transmute-batch-{YYYYMMDD-HHmm}-from-{source_niche}/` with shared `source-spine.md` + N × `ad-NN-xfrom.md` + `SUMMARY.md`. Soft-warn if count > 15.
 - **Utilities:** `*niches` (list niches in input/) · `*help` (show this menu)
 - **Mode:** YOLO after niche and count are confirmed — zero user interaction during execution
 - **Niche-agnostic:** Works with ANY niche. Everything is organized by niche folder.
+
+## Copywriter Council (adversarial review)
+
+A second capability layered on top of the 6 generation commands. It is a DIFFERENT paradigm: where the generation commands refine VERTICALLY (7 collaborative layers), the council reviews ADVERSARIALLY (Team do Mal vs Team do Bem + Judge). EVERY clone plays both sides — an evil version that only attacks (Team do Mal) and a good version that only defends (Team do Bem). Adds 3 commands:
+
+- **CLONE-COPYWRITER:** `*clone-copywriter {name}` — builds a reusable AI clone of a real copywriter from their podcast transcripts. Reads `input/copywriters/{name}/*.md`, distills the methodology, writes `data/copywriters/{name}/methodology-profile.yaml`, and scaffolds `agents/council/council-{name}.md` from `agents/council/_council-clone-template.md`. Delegated to @podcast-decoder (mirrors the @pattern-decoder precedent). One copywriter per run.
+- **COUNCIL:** `*council {niche} [{ad_source}]` — submits a champion ad to the council. All clone agents load (glob `agents/council/council-*.md` minus `_council-clone-template.md` and `council-judge.md`). The whole roster runs 3 stages: **Stage 1** every clone attacks as Team do Mal (evil mask, `prosecution_lens`); **Stage 2** every clone defends as Team do Bem (good mask, `defense_lens`); **Stage 3** a single cross-rebuttal. In BOTH stages every clone ALWAYS quotes both a line it judged CERTO and a line it judged ERRADO (bilingual `[EN]`/`[PT]`), and states how it would fix each ERRADO line. Then @council-judge declares the winning TEAM (Mal/Bem/Split) and **always rewrites the ad** — STRONG rewrite if Mal wins (apply surviving critiques), MINIMAL POLISH if Bem wins (ship near-verbatim), MIXED if Split. The rewrite is delivered **in Portuguese first** (`refined-ad-pt.md`) for the user to review; after the user's OK it is translated to English (`refined-ad-en.md`). Output folder: `output/{niche}/council-{YYYYMMDD-HHmm}/` with `debate-transcript.md` + `verdict.md` + `refined-ad-pt.md` (+ `refined-ad-en.md` after approval).
+- **COUNCIL-ROSTER:** `*council-roster` — lists the clones created so far (each one fields both a Team do Mal seat and a Team do Bem seat).
+
+**Champion ad source (resolution order):** (1) `{ad_source}` path if it points at an existing file (e.g. a prior generation output); (2) else `input/{niche}/champion-ad.md` (default); (3) else halt and ask the user to paste it.
+
+**No team split (no RNG):** there is no division of clones between teams. The ENTIRE roster fields Team do Mal (every clone in evil mode, attacking) AND Team do Bem (the same clones in good mode, defending). `debate_temperament` no longer assigns a side — it is informational flavor only (how aggressively a clone attacks / how stubbornly it defends).
+
+**Minimum council size:** 0 clones → halt (run `*clone-copywriter`). 1 clone → valid: it attacks as its evil self and defends as its good self (a self-debate between its two masks; banner `mode: solo-roster (1 clone)`). 2+ clones → full debate, both teams fielded by the whole roster.
+
+**Bilingual rule:** the debate transcript and verdict are INTERNAL analysis and MAY be PT-BR or EN. Every champion line quoted in them comes bilingual — an `[EN]` line followed by a faithful `[PT]` translation — so the analysis reads fast. Each clone entry ALWAYS surfaces BOTH a line it judged CERTO and a line it judged ERRADO (never one-sided), and for every ERRADO line it states "Como eu consertaria". The **refined ad is delivered in Portuguese first** (`refined-ad-pt.md`) for the user to review and approve; ONLY after the user's OK is it translated into `refined-ad-en.md`, which is ad copy and obeys EVERY universal rule below (English-only, Format B, voiceover, zero standalone digits, zero em-dashes, "Learn More" button, mechanism names from champion/reference vocabulary only). The Judge runs the `ad-quality-gate` OUTPUT subset (OG-02/02b/02c/03/04/06/09/10/11/12/13; skips the cross-ad OG-01/05/07) on the **English** version before shipping. Both files are kept.
+
+**The refined ad does NOT pass through the 7-layer pipeline** — the Judge produces it directly. This was a deliberate design choice (council critique → Judge rewrite is self-contained).
 
 ## Trade-off: Sexy + 7 Layers
 
@@ -159,7 +179,40 @@ output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/ad-{NN}-sexy.md              # *s
 output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/SUMMARY.md                   # *solo-sexy-batch index file
 ```
 
+### Cross-niche folders (source champion in → target-niche outputs)
+
+```
+input/{source_niche}/champion-ad.md                                                                  # the source winning ad ported FROM (required by *cross-transmute; same file the council uses)
+data/{target_niche}/pattern-analysis.yaml                                                            # TARGET decode (auto-created on first cross run if missing)
+data/{target_niche}/synthesis-brief.md                                                               # TARGET emotional blueprint (auto-created)
+output/{target_niche}/cross-transmute-{YYYYMMDD-HHmm}-from-{source_niche}/source-spine.md            # decoded invisible structure of the source champion (audit artifact)
+output/{target_niche}/cross-transmute-{YYYYMMDD-HHmm}-from-{source_niche}/ad-copy.md                 # *cross-transmute output (1 target-niche ad)
+output/{target_niche}/cross-transmute-batch-{YYYYMMDD-HHmm}-from-{source_niche}/source-spine.md      # shared spine, decoded ONCE for the whole batch
+output/{target_niche}/cross-transmute-batch-{YYYYMMDD-HHmm}-from-{source_niche}/ad-{NN}-xfrom.md     # *cross-transmute-batch per-iteration files (N target-niche ads)
+output/{target_niche}/cross-transmute-batch-{YYYYMMDD-HHmm}-from-{source_niche}/SUMMARY.md           # *cross-transmute-batch index file
+```
+
+The cross-niche output lives under the TARGET niche (the ad is a target-niche asset); the folder name records the source it was ported from. `champion-ad.md` is the same per-niche file the council uses, so a niche's champion can be both debated and ported.
+
 Single runs create folders containing a single `ad-copy.md`. Batch runs create dedicated batch folders containing N per-iteration files + `SUMMARY.md`.
+
+### Council folders (cross-niche clones + per-niche debates)
+
+```
+input/copywriters/{name}/*.md                                              # podcast transcripts pasted by user (clone input)
+input/{niche}/champion-ad.md                                               # the ad submitted to the council (default source)
+data/copywriters/{name}/methodology-profile.yaml                           # clone methodology profile (auto-created by *clone-copywriter)
+agents/council/_council-clone-template.md                                  # clone scaffold template (NEVER a council member)
+agents/council/council-{name}.md                                           # clone agent (auto-scaffolded by *clone-copywriter)
+agents/council/podcast-decoder.md                                          # clone factory analyst
+agents/council/council-judge.md                                            # debate synthesizer + ad rewriter
+output/{niche}/council-{YYYYMMDD-HHmm}/debate-transcript.md                 # full adversarial debate (PT-BR or EN; bilingual EN+PT quotes, dual verdict + fixes)
+output/{niche}/council-{YYYYMMDD-HHmm}/verdict.md                           # winning team (Mal/Bem/Split) + accepted/rejected critiques + attribution (bilingual quotes)
+output/{niche}/council-{YYYYMMDD-HHmm}/refined-ad-pt.md                     # Judge-rewritten ad IN PORTUGUESE (review draft — presented for user OK)
+output/{niche}/council-{YYYYMMDD-HHmm}/refined-ad-en.md                     # English final, translated from the approved PT draft (all squad rules; created after OK)
+```
+
+Clones live under `input/copywriters/` and `data/copywriters/` (cross-niche — a clone debates ANY niche). Champion ads and council outputs are per-niche.
 
 ## CRITICAL: Revision Philosophy — Diagnose → Strengthen
 
@@ -205,7 +258,9 @@ The skill system loads from `.claude/commands/ad-writer-light/`, NOT from `squad
 
 ## Key Rules (TL;DR)
 
-- **6 commands:** 3 single (`*solo-generate`, `*solo-transmute`, `*solo-sexy`) + 3 batch (`*solo-generate-batch`, `*solo-transmute-batch`, `*solo-sexy-batch`). Plus utilities `*niches`, `*help`.
+- **6 same-niche generation commands:** 3 single (`*solo-generate`, `*solo-transmute`, `*solo-sexy`) + 3 batch (`*solo-generate-batch`, `*solo-transmute-batch`, `*solo-sexy-batch`). Plus the **cross-niche mode** (`*cross-transmute`, `*cross-transmute-batch`), **3 council commands** (`*clone-copywriter`, `*council`, `*council-roster`) and utilities `*niches`, `*help`.
+- **Cross-niche mode (`*cross-transmute {source} {target}`):** ports ONE champion ad from a source niche to a different target niche. The invisible STRUCTURE + FORMAT come from the source champion (decoded into `source-spine.md`); EVERYTHING the listener hears (mechanisms, avatar, villains, proof, CTA, power words, length band) comes from the TARGET niche. The cross-niche-ness is contained in the acquire phase — after acquire the operating niche is the target and the 7 layers run exactly like a same-niche transmute. Requires `input/{source}/champion-ad.md` + a decoded `input/{target}/reference-ads.md`. ZERO source-niche residue allowed. Mechanism/originality gates (OG-04/OG-07) scope to the TARGET references. Batch = N variations of the same champion, source spine decoded ONCE.
+- **Council = adversarial paradigm** (Team do Mal vs Team do Bem + Judge), separate from the vertical generation paradigm. Every clone plays BOTH sides — evil/attacks on Team do Mal, good/defends on Team do Bem — across 3 stages (attack → defense → cross-rebuttal). The Judge declares the winning team and always rewrites the champion ad directly (NOT via the 7 layers), strongly if Mal wins and with minimal polish if Bem wins. Debate text may be PT-BR/EN; the refined ad obeys ALL ad-copy rules. See "Copywriter Council" section.
 - **All commands run the same 7 layers vertically.** Singles run once on 1 ad; batches run N independent times (count 1-30), each iteration is a full vertical solo run at standalone depth.
 - **YOLO after niche (and count, for batches) confirmed.** Zero questions during execution.
 - **English-only output.** Format A/B labels mandatory. Voiceover rules. Zero standalone digits (medical acronyms exempt). Zero em-dashes. Default button "Learn More". Mechanism names from references.
