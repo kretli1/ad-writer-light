@@ -2,7 +2,7 @@
 
 Squad de copy para anúncios de Meta Ads. Você cola seus anúncios campeões, escolhe um modo, e recebe anúncios prontos pra rodar — cada um passado pelas 7 camadas de refinamento.
 
-São **6 modos** no total: 3 single (1 anúncio por execução) e 3 batch (de 1 a 30 anúncios por execução, cada um com qualidade vertical completa, em pasta dedicada com `SUMMARY.md`).
+São **8 modos** no total: 4 single (1 anúncio por execução) e 4 batch (de 1 a 30 anúncios por execução, cada um com qualidade vertical completa, em pasta dedicada com `SUMMARY.md`).
 
 Saída sempre em **inglês americano (US)**, formato de **voiceover** (narração falada), pronto pra alimentar gerador de vídeo ou colar no Ads Manager.
 
@@ -30,7 +30,7 @@ Depois disso, abra o Claude Code no projeto destino e digite:
 /ad-writer-light:agents:ad-writer-light-chief
 ```
 
-O orquestrador aparece e mostra os 6 modos (3 single + 3 batch).
+O orquestrador aparece e mostra os 8 modos (4 single + 4 batch).
 
 > Se preferir instalar manualmente, basta copiar o conteúdo deste repo para `squads/ad-writer-light/` E também para `.claude/commands/ad-writer-light/` no seu projeto Claude Code.
 
@@ -38,7 +38,7 @@ O orquestrador aparece e mostra os 6 modos (3 single + 3 batch).
 
 ## Os modos
 
-São 6 modos: 3 single (1 anúncio) e 3 batch (N anúncios, 1 a 30). Os 3 single fazem 1 anúncio do início ao fim, em modo automático, sem perguntas no meio. Os 3 batch rodam N execuções verticais independentes — mesmo motor, mesma qualidade por anúncio, em uma pasta dedicada com `SUMMARY.md` agregando notas e top 3.
+São 8 modos: 4 single (1 anúncio) e 4 batch (N anúncios, 1 a 30). Os 4 single fazem 1 anúncio do início ao fim, em modo automático, sem perguntas no meio. Os 4 batch rodam N execuções verticais independentes — mesmo motor, mesma qualidade por anúncio, em uma pasta dedicada com `SUMMARY.md` agregando notas e top 3.
 
 ## Modos single (1 anúncio)
 
@@ -66,6 +66,16 @@ Crio 1 anúncio agressivo de verdade: promessas de cura, vilão pra atacar (Big 
 
 - **Usa quando:** você roda em allowlist, advertorial, ou plataforma que aceita esse tom. Maior CTR, maior risco de ban.
 - **Pense como:** arma nuclear — devasta no alvo certo, queima tudo no alvo errado.
+
+---
+
+### `*solo-aware {nicho} [{estágio}]` — *o caminho do funil*
+
+Crio 1 anúncio calibrado pra um estágio de consciência do público (os 5 do Eugene Schwartz: inconsciente, consciente do problema, consciente da solução, consciente do produto, e o mais consciente). O mesmo offer, mas escrito pra quem está frio (topo de funil) ou pra quem já te conhece (fundo de funil). O estágio reconfigura só a fase de aquisição (tipo de lead, quando o mecanismo entra, carga de prova, força da CTA, comprimento); as 7 camadas são idênticas às do generate.
+
+- **Usa quando:** quer o MESMO offer na temperatura certa pra cada posição do funil. Anúncio de descoberta pra tráfego frio é radicalmente diferente do de fechamento pra retargeting.
+- **Pense como:** a mesma oferta, na temperatura certa pro público.
+- **Estágio:** opcional. Passa um número de 1 a 5 ou o nome (`unaware`/`problem`/`solution`/`product`/`most`); se você não passar, assumo `problem` (consciente do problema, o cavalo-de-batalha do tráfego frio) e registro qual foi usado.
 
 ---
 
@@ -99,6 +109,14 @@ N anúncios sexy, cada um com 1 Power Combo único (drawn dos winning combos do 
 - **Usa quando:** quer um arsenal sexy diverso (Rebel + Seducer + Magician + ...) numa tacada só.
 - **Pense como:** 10 armas nucleares, cada uma calibrada pra uma frequência emocional diferente.
 
+### `*solo-aware-batch {nicho} {N}` — *N caminhos do funil*
+
+N anúncios ciclando os 5 estágios de consciência (iteração K usa o estágio `[unaware, problem, solution, product, most][((K-1) mod 5)]`). Com **`N = 5` você recebe a escada completa do funil**: um anúncio por estágio, do frio ao quente, em ordem. A rotação de estágio é o eixo principal de diversidade; o cérebro copywriter rotaciona dentro de um estágio que se repete (`N > 5`).
+
+- **Usa quando:** quer montar o funil inteiro de uma vez — anúncio de descoberta, de problema, de mecanismo, de oferta e de fechamento, todos prontos.
+- **Pense como:** a mesma oferta gravada em 5 temperaturas, uma pra cada degrau do funil.
+- **Aviso:** se N não for múltiplo de 5, alguns estágios saem uma vez a mais (anotado no `SUMMARY.md`).
+
 ### Saídas dos batches
 
 Cada batch cria uma pasta dedicada com N arquivos + 1 `SUMMARY.md`:
@@ -122,6 +140,14 @@ squads/ad-writer-light/output/{nicho}/solo-sexy-batch-{timestamp}/
 ├── ad-02-sexy.md   ← combo #2 (ex: The Seducer)
 ├── ...
 └── SUMMARY.md   ← cobertura de triggers, archetypes, top 3 por Combo Coherence
+
+squads/ad-writer-light/output/{nicho}/solo-aware-batch-{timestamp}/
+├── ad-01-aware-unaware.md    ← iteração 1, estágio inconsciente
+├── ad-02-aware-problem.md    ← iteração 2, consciente do problema
+├── ad-03-aware-solution.md   ← iteração 3, consciente da solução
+├── ad-04-aware-product.md    ← iteração 4, consciente do produto
+├── ad-05-aware-most.md       ← iteração 5, o mais consciente
+└── SUMMARY.md   ← escada do funil (frio → quente), scores incl. Awareness Fit, top 3
 ```
 
 ---
@@ -184,7 +210,7 @@ Ou simplesmente:
 @ad-writer-light-chief
 ```
 
-Quando ele aparecer, escolha um dos 6 modos (3 single + 3 batch). Exemplo single:
+Quando ele aparecer, escolha um dos 8 modos (4 single + 4 batch). Exemplo single:
 ```
 *solo-generate diabetes
 ```
