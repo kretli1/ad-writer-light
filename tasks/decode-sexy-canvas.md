@@ -12,7 +12,9 @@ task:
   elicit: false
 
   description: |
-    Analyzes reference ads through the Sexy Canvas lens:
+    Analyzes ALL reference ads in the pool (every `## Ad` in the file, no cap)
+    through the Sexy Canvas lens, in a shuffled order with equal weight per ad
+    (see data/reference-sampling-protocol.md, Rules 5-6):
     Phase 1 — for each reference ad, map which of the 14 triggers (7 Capital Sins + 7 Inner Child Sensations) are activated, with intensity 1-5 per trigger.
     Phase 2 — synthesize cross-ad patterns into a niche Power Combo ranking + a reference-mechanism inventory + a generation brief tailored for the *solo-sexy command.
 
@@ -23,6 +25,7 @@ task:
     This decode is the input for *solo-sexy, which runs without compliance hedges. Trigger intensity scoring rewards ads that activate their triggers AGGRESSIVELY (cure claims, named villains, absolute numbers). Soft / hedged trigger activation scores 1-2; raw / aggressive activation scores 4-5.
 
   dependencies:
+    - data/reference-sampling-protocol.md
     - data/sexy-canvas-kb.md
     - data/awareness-levels.yaml
     - data/emotional-triggers.yaml
@@ -55,7 +58,13 @@ steps:
     actions:
       - Read input/{niche}/reference-ads.md
       - Split into individual ads (## Ad NN markers or --- separators)
-      - Number each ad (Ref 1 through Ref N)
+      - Number each ad by its position in the file (Ref 1 through Ref N — ALL ads, no cap)
+      - Draw a shuffled analysis order with the deck-draw SHELL command from
+        data/reference-sampling-protocol.md (Rule 2) and map the ads in THAT
+        order (removes positional bias toward the first ads in the file)
+      - Compute source_fingerprint: run `sha256sum input/{niche}/reference-ads.md`
+        and store {ref_count, sha256, decoded_at: YYYYMMDD-HHmm}. Pipelines
+        compare it on every run and re-decode automatically when the file changes
       - Translate PT-BR ads mentally to English BEFORE pattern extraction
       - Note any mechanism names, gimmick names, places, authorities — preserve them verbatim (or translate literally if PT-BR)
 
@@ -64,7 +73,7 @@ steps:
   # ══════════════════════════════════════════════
   - id: trigger-map-each-ad
     name: "Map 14 Triggers (Per Reference Ad)"
-    repeat: "For each reference ad (1 through N)"
+    repeat: "For each reference ad (all N, in the shuffled analysis order)"
     actions:
       - For each of the 14 triggers, score activation intensity 0-5:
           0 = absent
@@ -105,7 +114,7 @@ steps:
   - id: rank-combos
     name: "Rank Niche Power Combos"
     actions:
-      - Aggregate the per-ad Power Combos across all references
+      - Aggregate the per-ad Power Combos across ALL references (every ad weighs the same; file position never counts)
       - Count which trigger pairs / triplets repeat — the most repeated combos are the "winning combos" for this niche
       - Rank from most-frequent to least-frequent
       - Note which combos are ABSENT from the references (these are opportunity combos — open territory the *solo-sexy command can claim)
@@ -134,6 +143,10 @@ steps:
           niche: {niche}
           analysis_date: {YYYY-MM-DD}
           reference_count: N
+          source_fingerprint:
+            ref_count: N
+            sha256: "{sha256 of input/{niche}/reference-ads.md}"
+            decoded_at: "{YYYYMMDD-HHmm}"
 
           per_ad_analysis:
             - ref_id: 1
@@ -196,6 +209,8 @@ steps:
       - Compose the generation brief in Markdown:
         ```markdown
         # Sexy Synthesis Brief — {niche}
+
+        Source fingerprint: ref_count={ref_count} | sha256={sha256} | decoded_at={YYYYMMDD-HHmm}
 
         ## Niche Emotional Center
         {2-3 paragraph executive summary of which Power Combos dominate this niche, what triggers are over-served vs under-served, what the "open territory" is}

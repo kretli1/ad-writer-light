@@ -5,12 +5,12 @@
 ## Quick Reference
 
 - **Entry point:** @ad-writer-light-chief (orchestrator)
-- **SOLO-GENERATE:** `*solo-generate {niche}` — 1 ad (Invisible Structure) + all 7 layers (hook → body → cta → upgrade → pictures → loops → triggers) at standalone depth. Output: `output/{niche}/solo-generate-{YYYYMMDD-HHmm}/ad-copy.md`
-- **SOLO-TRANSMUTE:** `*solo-transmute {niche} [{ref_index}]` — 1 ad transmuted against reference #{ref_index} (**default: RANDOM** reference from the pool; pass an explicit integer to override) + all 7 layers. Output: `output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy.md`
-- **SOLO-SEXY:** `*solo-sexy {niche}` — 1 sexy ad (1 unique Power Combo) + all 7 layers. Hook/body/cta/upgrade DO run on sexy output here, gated by SEXY PRESERVATION RULES (see Trade-off section). Output: `output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/ad-copy.md`
-- **SOLO-GENERATE-BATCH:** `*solo-generate-batch {niche} {count}` — N independent vertical solo-generate runs (count 1-30). Lead brain rotates across iterations; opening hook wording differs per iteration. Each ad gets all 7 layers at standalone depth. Output folder: `output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-gen.md` + `SUMMARY.md`.
-- **SOLO-TRANSMUTE-BATCH:** `*solo-transmute-batch {niche} {count}` — N independent vertical solo-transmute runs (count 1-30). Iteration K maps to reference `#((K-1) mod ref_count) + 1`. Each ad gets all 7 layers. Output folder: `output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-tmt{NN}.md` + `SUMMARY.md`. Soft-warn if count not multiple of ref_count.
-- **SOLO-SEXY-BATCH:** `*solo-sexy-batch {niche} {count}` — N independent vertical solo-sexy runs (count 1-30). Sexy Canvas decode runs ONCE for the whole batch. Each iteration uses 1 unique Power Combo (winning → absent → synthesized); all 7 layers per iteration with SEXY PRESERVATION RULES + Combo Coherence /10 re-eval. Format B with 4 hooks per ad. Output folder: `output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-sexy.md` + `SUMMARY.md`.
+- **SOLO-GENERATE:** `*solo-generate {niche}` — 1 ad (Invisible Structure, modeled on 3 anchor references drawn at random from the pool) + all 7 layers (hook → body → cta → upgrade → pictures → loops → triggers) at standalone depth. Output: `output/{niche}/solo-generate-{YYYYMMDD-HHmm}/ad-copy.md`
+- **SOLO-TRANSMUTE:** `*solo-transmute {niche} [{ref_index}]` — 1 ad transmuted against reference #{ref_index} (**default: RANDOM** reference drawn with a shell RNG from the whole pool; pass an explicit integer to override) + all 7 layers. Output: `output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy.md`
+- **SOLO-SEXY:** `*solo-sexy {niche}` — 1 sexy ad (1 Power Combo drawn at random from the brief + 1 random anchor reference) + all 7 layers. Hook/body/cta/upgrade DO run on sexy output here, gated by SEXY PRESERVATION RULES (see Trade-off section). Output: `output/{niche}/solo-sexy-{YYYYMMDD-HHmm}/ad-copy.md`
+- **SOLO-GENERATE-BATCH:** `*solo-generate-batch {niche} {count}` — N independent vertical solo-generate runs (count 1-30). Each iteration gets 3 anchor references dealt from a shuffled deck of the whole pool + a lead brain dealt from a shuffled brain bank; opening hook wording differs per iteration. Each ad gets all 7 layers at standalone depth. Output folder: `output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-gen.md` + `SUMMARY.md`.
+- **SOLO-TRANSMUTE-BATCH:** `*solo-transmute-batch {niche} {count}` — N independent vertical solo-transmute runs (count 1-30). Iteration K maps to `deck[K]` — a reference dealt from a shell-shuffled deck of the WHOLE pool (no repeats until every ref is used). Each ad gets all 7 layers. Output folder: `output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-tmt{NN}.md` + `SUMMARY.md`.
+- **SOLO-SEXY-BATCH:** `*solo-sexy-batch {niche} {count}` — N independent vertical solo-sexy runs (count 1-30). Sexy Canvas decode runs at most ONCE for the whole batch. Each iteration uses 1 unique Power Combo (winning → absent → synthesized, shuffled inside each tier) + 1 anchor reference dealt from a shuffled deck; all 7 layers per iteration with SEXY PRESERVATION RULES + Combo Coherence /10 re-eval. Format B with 4 hooks per ad. Output folder: `output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-sexy.md` + `SUMMARY.md`.
 - **Utilities:** `*niches` (list niches in input/) · `*help` (show this menu)
 - **Mode:** YOLO after niche and count are confirmed — zero user interaction during execution
 - **Niche-agnostic:** Works with ANY niche. Everything is organized by niche folder.
@@ -83,6 +83,15 @@ For `*solo-sexy`, the primary slot is `**Primary Hook (Sexy):**` (replacing "Rev
 
 References in `input/{niche}/reference-ads.md` can be PT-BR or EN-US. The pattern-decoder/sexy-decoder mentally translates PT-BR to English before extracting patterns, mechanism names, power words, and emotional jobs. All generated output is English.
 
+### Reference sampling — random draw + auto re-decode (CRITICAL)
+
+Full rules: `data/reference-sampling-protocol.md`. Summary:
+
+- **Every mode draws references at random from the WHOLE pool** (all `## Ad` entries, no cap at 10). Never file order (1, 2, 3...), never a "mental" LLM pick — draws come from a shell RNG command (python / node / shuf).
+- **Batches deal from a shuffled deck without replacement:** no ref repeats until every ref in the pool has been used. The drawn order is logged in Phase 0, in each ad's header and in `SUMMARY.md`.
+- **Decode freshness:** decode artifacts store a `source_fingerprint` (ref_count + sha256 of `reference-ads.md`). Every run compares it; if the user added/edited ads, the decode re-runs automatically. The pool is a growing repertoire: 10 refs today, 20 tomorrow, and every run learns from all of them.
+- **No positional bias in the decode:** all refs analyzed in a shuffled order with equal weight.
+
 ### Mechanism names — reference-derived
 
 Mechanism/gimmick names MUST come from the literal vocabulary of the reference ads. If PT-BR, translate literally to English. Never invent. Never improve. Examples: "truque caseiro" → "homemade trick"; "receita viral de canela" → "viral cinnamon recipe"; reuse English terms verbatim (e.g., "GLP-1 parasite").
@@ -143,7 +152,7 @@ Every layer must stay within `[0.80 × target, 1.20 × target]` after applying. 
 
 ```
 input/{niche}/reference-ads.md                                              # 10+ winning ads pasted by user
-data/{niche}/pattern-analysis.yaml                                          # 8-layer decode (auto-created by *solo-generate / *solo-transmute and their batch variants)
+data/{niche}/pattern-analysis.yaml                                          # 8-layer decode (auto-created by *solo-generate / *solo-transmute and their batch variants; auto-refreshed when reference-ads.md changes)
 data/{niche}/synthesis-brief.md                                             # Emotional blueprint (auto-created)
 data/{niche}/sub-personas.yaml                                              # Sub-persona profiles (auto-created by upgrade layer)
 data/{niche}/sexy-canvas-analysis.yaml                                      # 14-trigger map per ref + Power Combos (auto-created by *solo-sexy / *solo-sexy-batch)
@@ -209,6 +218,6 @@ The skill system loads from `.claude/commands/ad-writer-light/`, NOT from `squad
 - **All commands run the same 7 layers vertically.** Singles run once on 1 ad; batches run N independent times (count 1-30), each iteration is a full vertical solo run at standalone depth.
 - **YOLO after niche (and count, for batches) confirmed.** Zero questions during execution.
 - **English-only output.** Format A/B labels mandatory. Voiceover rules. Zero standalone digits (medical acronyms exempt). Zero em-dashes. Default button "Learn More". Mechanism names from references.
-- **Sexy mode:** applies hook/body/cta/upgrade with SEXY PRESERVATION RULES (preserves Power Combo coherence). Sexy-batch decode runs ONCE; each iteration uses 1 unique Power Combo (winning → absent → synthesized).
+- **Sexy mode:** applies hook/body/cta/upgrade with SEXY PRESERVATION RULES (preserves Power Combo coherence). Sexy-batch decode runs at most ONCE (only when missing/stale); each iteration uses 1 unique Power Combo (winning → absent → synthesized, shuffled inside each tier).
 - **Batch isolation:** every iteration in a batch is an INDEPENDENT vertical solo run (no shared working file, no cross-iteration context dilution). Diversity rules enforced at batch level: lead brain rotation, opening hook uniqueness, mechanism rotation, combo uniqueness (sexy). Soft-warn if count > 15.
 - **No rebuilds, no horizontal pipelines, no isolated revisions.** This squad is solo-vertical only by design — batches are N verticals stacked, not a horizontal pipeline.

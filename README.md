@@ -79,14 +79,14 @@ Cada modo single tem versão **`-batch {N}`**. Mesmo motor, mesma qualidade vert
 
 ### `*solo-generate-batch {nicho} {N}` — *N caminhos seguros*
 
-N anúncios frescos, cada um com um cérebro copywriter diferente (rotação entre Halbert, Schwartz, Bencivenga, etc). Aberturas de hook distintas entre as iterações.
+N anúncios frescos. Cada um é modelado em 3 referências **sorteadas** do seu pool (1 principal + 2 de apoio) e num cérebro copywriter também sorteado (Halbert, Schwartz, Bencivenga, etc). Aberturas de hook distintas entre as iterações.
 
 - **Usa quando:** quer um arsenal inicial de anúncios pra um nicho novo.
 - **Pense como:** clonar o vencedor com 10 roupas diferentes, todas no mesmo padrão de excelência.
 
 ### `*solo-transmute-batch {nicho} {N}` — *N caminhos criativos*
 
-N anúncios transmutados, ciclando pelo pool de referências (iteração K usa referência `#((K-1) mod ref_count) + 1`). Garante cobertura ampla das suas referências campeãs.
+N anúncios transmutados, cada um contra uma referência **sorteada** do pool inteiro. Funciona como um baralho: nenhuma referência se repete até todas terem sido usadas. Um batch de 10 num pool de 20 pode cair em qualquer uma das 20, não só nas 10 primeiras. A ordem sorteada fica registrada no `SUMMARY.md`.
 
 - **Usa quando:** já tem um set de campeões maduro e quer 10 transmutações cobrindo ângulos diferentes.
 - **Pense como:** 10 covers da mesma playlist, cada cover puxando uma música diferente.
@@ -94,7 +94,7 @@ N anúncios transmutados, ciclando pelo pool de referências (iteração K usa r
 
 ### `*solo-sexy-batch {nicho} {N}` — *N caminhos sem freios*
 
-N anúncios sexy, cada um com 1 Power Combo único (drawn dos winning combos do nicho primeiro, depois absent_combos, depois novel combos). Cobertura dos 14 triggers do Sexy Canvas quando `N >= 7`. Decode roda **1 vez só** para o batch todo (não N vezes).
+N anúncios sexy, cada um com 1 Power Combo único (winning combos do nicho primeiro, depois absent_combos, depois novel combos, com a ordem sorteada dentro de cada grupo) e 1 referência-âncora sorteada do pool. Cobertura dos 14 triggers do Sexy Canvas quando `N >= 7`. Decode roda **no máximo 1 vez** para o batch todo (não N vezes), e só se as referências mudaram.
 
 - **Usa quando:** quer um arsenal sexy diverso (Rebel + Seducer + Magician + ...) numa tacada só.
 - **Pense como:** 10 armas nucleares, cada uma calibrada pra uma frequência emocional diferente.
@@ -261,7 +261,9 @@ Essas regras estão dentro do squad para garantir consistência. Boa saber que e
 - **Modo YOLO:** depois que você confirma o nicho, o squad roda sozinho até o fim. Sem perguntas, sem pausas.
 - **Cada run cria pasta própria:** você pode rodar 10 vezes o mesmo comando no mesmo nicho. Cada execução vai pra uma pasta com timestamp diferente. Nada é sobrescrito.
 - **Anúncios com menos de 10 referências:** o squad bloqueia. Cola pelo menos 10 antes de rodar.
-- **Re-rodar `*solo-transmute` no mesmo nicho:** o squad escolhe uma referência aleatória diferente a cada execução. Se quiser fixar uma referência específica, passa o número: `*solo-transmute diabetes 7` (usa a referência #7 sempre).
+- **Sorteio de referências:** todos os modos (generate, transmute e sexy, single e batch) sorteiam as referências entre TODAS as que estão no arquivo, com sorteio real (não a ordem 1, 2, 3...). Batches não repetem referência até usar todas.
+- **Adicionou mais anúncios? O squad reaprende sozinho:** cada análise do nicho guarda uma "impressão digital" do `reference-ads.md`. Se você adicionar (ou editar) anúncios, a próxima execução detecta a mudança e refaz a análise com o pool completo. Quanto mais referências, maior o repertório.
+- **Re-rodar `*solo-transmute` no mesmo nicho:** o squad sorteia uma referência diferente a cada execução. Se quiser fixar uma referência específica, passa o número: `*solo-transmute diabetes 7` (usa a referência #7 sempre).
 
 ---
 

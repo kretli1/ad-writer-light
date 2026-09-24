@@ -12,7 +12,11 @@ task:
   elicit: false
 
   description: |
-    Analyzes 10 reference ads using the 8-layer Invisible Structure framework.
+    Analyzes ALL reference ads in the pool (every `## Ad` in the file — no cap
+    at 10) using the 8-layer Invisible Structure framework. The pool grows over
+    time: every ad counts equally, in a shuffled order, so the synthesis
+    reflects the WHOLE repertoire and never over-weights the first ads in the
+    file (see data/reference-sampling-protocol.md, Rules 5-6).
     Phase 1: Decode each ad across all 8 layers.
     Phase 2: Synthesize cross-ad patterns into an actionable generation brief.
 
@@ -27,6 +31,7 @@ task:
     Both pattern-analysis.yaml and synthesis-brief.md are English-only.
 
   dependencies:
+    - data/reference-sampling-protocol.md
     - frameworks/invisible-structure.md
     - data/awareness-levels.yaml
     - data/hook-patterns.yaml
@@ -63,12 +68,22 @@ steps:
     actions:
       - Read input/reference-ads.md
       - Split into individual ads (separated by --- or ## Ad markers)
-      - Number each ad (Ad 1 through Ad N)
-      - Note total ad count
+      - Number each ad by its position in the file (Ad 1 through Ad N)
+      - Note total ad count (ref_count = N, ALL ads, no cap)
+      - Draw a shuffled analysis order with the deck-draw SHELL command from
+        data/reference-sampling-protocol.md (Rule 2) and decode the ads in
+        THAT order (removes positional bias toward the first ads in the file)
+
+  - id: compute-fingerprint
+    name: "Compute Source Fingerprint"
+    actions:
+      - Run `sha256sum input/{niche}/reference-ads.md` (fallback in data/reference-sampling-protocol.md Rule 5)
+      - Store source_fingerprint = {ref_count, sha256, decoded_at: YYYYMMDD-HHmm}
+      - Pipelines compare this fingerprint on every run and re-decode automatically when the reference file changes (ads added, edited or removed)
 
   - id: decode-each-ad
     name: "Decode Each Ad (8 Layers)"
-    repeat: "For each ad (1 through N)"
+    repeat: "For each ad (all N, in the shuffled analysis order)"
     actions:
       - layer_1: |
           AWARENESS LEVEL
@@ -149,7 +164,9 @@ steps:
     name: "Build Pattern Frequency Map"
     actions:
       - For each layer, count how many ads use each option/type
-      - Identify dominant patterns (used by 5+ ads)
+      - Every ad weighs the same. Frequency across the WHOLE pool is the only
+        ranking signal; an ad's position in the file never counts
+      - Identify dominant patterns (used by 40%+ of the pool, e.g. 4+ of 10, 8+ of 20)
       - Identify outlier patterns (used by 1-2 ads)
       - Note which patterns correlate with each other
 
@@ -220,6 +237,7 @@ steps:
     name: "Write Pattern Analysis"
     actions:
       - Write data/pattern-analysis.yaml with:
+        - source_fingerprint (ref_count, sha256, decoded_at) at the TOP of the file
         - Per-ad 8-layer structured analysis
         - Cross-ad pattern frequency maps
         - Hook pattern catalog
@@ -233,6 +251,7 @@ steps:
     name: "Write Synthesis Brief"
     actions:
       - Write data/synthesis-brief.md with:
+        - Header line: `Source fingerprint: ref_count={ref_count} | sha256={sha256} | decoded_at={YYYYMMDD-HHmm}`
         - Executive summary (what patterns dominate this market)
         - Composite avatar profile
         - Emotional center of gravity

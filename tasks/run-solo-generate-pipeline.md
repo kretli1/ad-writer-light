@@ -94,6 +94,7 @@ task:
     pause: false
 
   dependencies:
+    - data/reference-sampling-protocol.md
     - tasks/decode-patterns.md
     - tasks/generate-ads.md
     - tasks/revise-hook.md
@@ -143,10 +144,25 @@ steps:
       - action: validate
         instruction: |
           - input/{niche}/reference-ads.md must exist with 10+ ads, 50+ words each
-          - If data/{niche}/pattern-analysis.yaml or synthesis-brief.md missing,
-            RUN tasks/decode-patterns.md first (load it in full)
+          - DECODE FRESHNESS (data/reference-sampling-protocol.md Rule 5):
+            if data/{niche}/pattern-analysis.yaml or synthesis-brief.md is
+            missing, has no source_fingerprint, or its sha256 differs from the
+            current input/{niche}/reference-ads.md, RUN tasks/decode-patterns.md
+            first (load it in full). Skip this check when invoked from a batch
+            (the batch already ran it once in its Phase 0).
+      - action: draw_anchor_refs
+        instruction: |
+          Resolve the 3 ANCHOR REFERENCES for this ad (1 primary + 2 support):
+          - If invoked from *solo-generate-batch with `pre_assigned_refs` ->
+            use them directly, do NOT re-draw (`ref_selection_mode = "batch-deck"`).
+          - Otherwise -> run the deck-draw SHELL command from
+            data/reference-sampling-protocol.md (Rule 2) and take the first 3
+            cards: primary = deck[1], support = deck[2], deck[3]
+            (`ref_selection_mode = "random"`, or `"llm-fallback"` if no shell).
+          Never choose anchors by file order and never pick them "mentally".
+          Store: anchor_primary_ref, anchor_support_refs, ref_selection_mode
       - action: log
-        message: "INPUT-GATE PASSED. Source: generate. Layers: all 7 in fullsend order."
+        message: "INPUT-GATE PASSED. Source: generate. Anchors: #{anchor_primary_ref} (primary) + #{anchor_support_refs} (support) ({ref_selection_mode}). Layers: all 7 in fullsend order."
 
   # ══════════════════════════════════════════════════════
   # PHASE 1: ACQUIRE THE ONE AD (GENERATE 1)
@@ -160,17 +176,25 @@ steps:
         instruction: |
           Delegate to @ad-writer with tasks/generate-ads.md loaded IN FULL, BUT
           execute it for EXACTLY 1 AD (not 10):
-          - Use synthesis-brief.md as context
-          - Pick 1 lead brain (strongest fit for the niche, or random if no signal)
+          - Use synthesis-brief.md as the niche-wide context (built from the WHOLE pool)
+          - ANCHOR REFERENCES (drawn in Phase 0 — this is what makes every
+            generate run model a different slice of the repertoire):
+            * Primary anchor (ref #{anchor_primary_ref}): read it in full. It sets
+              the structural skeleton (hook type, story arc, proof placement)
+              and the length target. The new ad follows its architecture with
+              100% new wording — never copy sentences.
+            * Support anchors (refs #{anchor_support_refs}): read in full. Borrow
+              tone, vocabulary, power words and mechanism framing.
+          - Lead brain: if invoked from a batch with `pre_assigned_brain`, use it.
+            Otherwise shuffle the brain bank with the shell shuffle command
+            (data/reference-sampling-protocol.md Rule 2) and take the first.
           - Format A output (`**HOOK:**` / `**BODY:**` / `**CTA:**`)
           - English (US) only
           - Mechanism name from references (translated if PT-BR)
           - Power words in first 1-2 sentences of hook
           - Full scorecard (Hook/Credibility/CTA/Originality)
-          - LENGTH PARITY: calculate avg word count of reference ads in
-            input/{niche}/reference-ads.md; use it as target. Pick the reference
-            whose format best matches the chosen lead brain (narrative → long ref,
-            UGC → short ref) and track its length. Stay inside +/- 20% band.
+          - LENGTH PARITY: the target is the word count of the PRIMARY ANCHOR
+            (ref #{anchor_primary_ref}). Stay inside the +/- 20% band.
           Store: acquired_word_count
           Store: reference_target_word_count
 
@@ -191,6 +215,7 @@ steps:
           # Solo Generate Pipeline Working File
           - Niche: {niche}
           - Source: generate
+          - Reference(s): #{anchor_primary_ref} (primary) + #{anchor_support_refs} (support) (selection: {ref_selection_mode})
           - Layers queued: hook,body,cta,upgrade,pictures,loops,triggers (ALL 7, FIXED)
           - Timestamp: {YYYYMMDD-HHmm}
           - Reference target word count: {reference_target_word_count}

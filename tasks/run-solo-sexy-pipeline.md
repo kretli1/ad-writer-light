@@ -78,7 +78,8 @@ task:
 
   philosophy: |
     This is a VERTICAL pipeline. It takes ONE Power Combo (auto-assigned from
-    the niche decode — first ranked combo) and produces ONE sexy ad walked
+    the niche decode — drawn at random from the brief's pre-assigned combos)
+    and produces ONE sexy ad walked
     through ALL 7 layers (hook, body, cta, upgrade, pictures, loops, triggers)
     at MAXIMUM depth per layer.
 
@@ -106,6 +107,7 @@ task:
       They run AFTER the sexy acquire phase, with SEXY PRESERVATION RULES applied.
 
   dependencies:
+    - data/reference-sampling-protocol.md
     - tasks/decode-sexy-canvas.md
     - tasks/generate-sexy-ads.md
     - tasks/revise-hook.md
@@ -153,23 +155,39 @@ steps:
       - action: validate
         instruction: |
           - input/{niche}/reference-ads.md must exist with 10+ ads, 50+ words each
-          - If data/{niche}/sexy-canvas-analysis.yaml or sexy-synthesis-brief.md missing,
-            RUN tasks/decode-sexy-canvas.md first (load it in full) — this produces
-            both files in one shot, including 10 pre-assigned Power Combos
+          - DECODE FRESHNESS (data/reference-sampling-protocol.md Rule 5):
+            if data/{niche}/sexy-canvas-analysis.yaml or sexy-synthesis-brief.md
+            is missing, has no source_fingerprint, or its sha256 differs from the
+            current input/{niche}/reference-ads.md, RUN tasks/decode-sexy-canvas.md
+            first (load it in full) — this produces both files in one shot,
+            including 10 pre-assigned Power Combos. Skip this check when invoked
+            from a batch (the batch already ran it once in its Phase 0).
       - action: select_combo
         instruction: |
-          Pick the FIRST ranked Power Combo from data/{niche}/sexy-synthesis-brief.md
-          (the niche-winning combo, highest priority). Store it as pre_assigned_combo:
-          combo_name, triggers, archetype, archetype_voice, suggested_mechanism,
-          hook_trigger_assignment, strategic_note.
+          DRAW one Power Combo AT RANDOM from the pre-assigned combos in
+          data/{niche}/sexy-synthesis-brief.md (NOT the first one — always
+          taking #1 makes every *solo-sexy run land on the same combo). Use the
+          shell shuffle command from data/reference-sampling-protocol.md
+          (Rule 2) over the combo names and take the first. Store it as
+          pre_assigned_combo: combo_name, triggers, archetype, archetype_voice,
+          suggested_mechanism, hook_trigger_assignment, strategic_note.
 
           EXCEPTION: if this solo run was invoked from *solo-sexy-batch with a
           `pre_assigned_combo` already provided by the batch orchestrator, SKIP
           the brief lookup and use the injected combo directly. The batch builds
           a per-iteration combo plan upstream so that every ad in the batch
           carries a distinct Power Combo.
+      - action: draw_anchor_ref
+        instruction: |
+          Resolve 1 ANCHOR REFERENCE for this ad:
+          - If invoked from *solo-sexy-batch with `pre_assigned_ref` → use it,
+            do NOT re-draw (`ref_selection_mode = "batch-deck"`).
+          - Otherwise → run the deck-draw SHELL command from
+            data/reference-sampling-protocol.md (Rule 2) and take the first card
+            (`ref_selection_mode = "random"`, or `"llm-fallback"` if no shell).
+          Store: anchor_ref, ref_selection_mode
       - action: log
-        message: "INPUT-GATE PASSED. Source: sexy. Combo: {combo_name} ({triggers}). Archetype: {archetype}. Layers: all 7 in fullsend order."
+        message: "INPUT-GATE PASSED. Source: sexy. Combo: {combo_name} ({triggers}). Archetype: {archetype}. Anchor ref: #{anchor_ref} ({ref_selection_mode}). Layers: all 7 in fullsend order."
 
   # ══════════════════════════════════════════════════════
   # PHASE 1: ACQUIRE THE ONE SEXY AD
@@ -187,6 +205,12 @@ steps:
           MODIFICATIONS to the standalone task (only these — every other rule applies):
           - Generate 1 ad, not 10
           - Use pre_assigned_combo (skip the "10 distinct combos" assignment loop)
+          - ANCHOR REFERENCE (ref #{anchor_ref}, drawn at random in Phase 0):
+            read it in full. Echo its voice texture and power words and aim for
+            its word count. Mechanism: the combo's suggested_mechanism wins
+            (batch mechanism rotation); only when the combo has none, prefer an
+            inventory mechanism that appears in this reference. Everything else comes from the combo + brief (built from
+            the WHOLE pool). Never copy its sentences.
           - Format B with 4 hooks (Primary Hook (Sexy) + Alt A + Alt B + Alt C + Body + CTA)
           - Sexy Canvas Map appended after the ad
           - 5-Layer Framework Answers inside the Map
@@ -220,6 +244,7 @@ steps:
           - Combo: {combo_name} ({triggers})
           - Archetype: {archetype}
           - Mechanism: {suggested_mechanism}
+          - Reference(s): #{anchor_ref} (selection: {ref_selection_mode})
           - Layers queued: hook,body,cta,upgrade,pictures,loops,triggers (ALL 7)
           - Timestamp: {YYYYMMDD-HHmm}
           - Acquired ad copy word count: {acquired_word_count}

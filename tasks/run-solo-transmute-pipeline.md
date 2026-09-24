@@ -81,8 +81,9 @@ task:
       default: random
       description: |
         Which reference ad to transmute against (1-based). If not provided,
-        the orchestrator generates a random integer in [1, ref_count] AT
-        RUNTIME — meaning two invocations with the same `*solo-transmute {niche}`
+        the orchestrator DRAWS it with the shell RNG command from
+        data/reference-sampling-protocol.md (Rule 2 — never a "mental" pick,
+        which biases toward low numbers) AT RUNTIME, over the WHOLE pool — meaning two invocations with the same `*solo-transmute {niche}`
         command will (very likely) pick different references. This is by design:
         this squad uses random sampling as the default so consecutive runs
         cover the reference space organically. To force a specific reference,
@@ -97,6 +98,7 @@ task:
     pause: false
 
   dependencies:
+    - data/reference-sampling-protocol.md
     - tasks/decode-patterns.md
     - tasks/transmute-ads.md
     - tasks/revise-hook.md
@@ -148,20 +150,29 @@ steps:
           Parse command args:
           - {niche} (required)
           - {ref_index} (optional). RESOLUTION RULES:
-            * If the user passed an integer → use it directly.
-            * If NOT provided (default case) → count the ads in
-              input/{niche}/reference-ads.md (`ref_count`), then pick a random
-              integer uniformly in [1, ref_count]. Store the chosen number as
-              `ref_index` and mark `ref_selection_mode = "random"`. If user
-              passed explicitly, mark `ref_selection_mode = "explicit"`.
+            * If the user passed an integer → use it directly
+              (`ref_selection_mode = "explicit"`).
+            * If invoked from *solo-transmute-batch with a ref_index already
+              dealt from the batch deck → use it directly, do NOT re-draw
+              (`ref_selection_mode = "batch-deck"`).
+            * If NOT provided (default case) → run the deck-draw SHELL command
+              from data/reference-sampling-protocol.md (Rule 2). It prints
+              `ref_count` (ALL ads in the file, no cap) and a shuffled `deck`.
+              Take the first card as `ref_index` and mark
+              `ref_selection_mode = "random"` (or `"llm-fallback"` if no shell
+              was available).
             * Log the chosen ref_index AND the selection mode so the run header
               shows whether the reference was sorted or hand-picked.
       - action: validate
         instruction: |
           - input/{niche}/reference-ads.md must exist with 10+ ads, 50+ words each
           - resolved ref_index must be in range [1, ref_count]
-          - If data/{niche}/pattern-analysis.yaml or synthesis-brief.md missing,
-            RUN tasks/decode-patterns.md first (load it in full)
+          - DECODE FRESHNESS (data/reference-sampling-protocol.md Rule 5):
+            if data/{niche}/pattern-analysis.yaml or synthesis-brief.md is
+            missing, has no source_fingerprint, or its sha256 differs from the
+            current input/{niche}/reference-ads.md, RUN tasks/decode-patterns.md
+            first (load it in full). Skip this check when invoked from a batch
+            (the batch already ran it once in its Phase 0).
       - action: log
         message: "INPUT-GATE PASSED. Source: transmute. Ref: #{ref_index} ({ref_selection_mode}). Layers: all 7 in fullsend order."
 

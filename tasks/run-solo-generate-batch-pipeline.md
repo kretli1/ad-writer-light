@@ -1,6 +1,6 @@
 # run-solo-generate-batch-pipeline
 
-Batch wrapper for the vertical solo-generate pipeline. Runs `*solo-generate` N times to produce N fresh, fully-revised ads at max quality.
+Batch wrapper for the vertical solo-generate pipeline. Runs `*solo-generate` N times to produce N fresh, fully-revised ads at max quality. Each iteration models a different slice of the reference pool: its anchor references are dealt from a shuffled deck (see `data/reference-sampling-protocol.md`).
 
 ---
 
@@ -18,7 +18,7 @@ Every iteration (1..N) in this batch pipeline MUST execute `tasks/run-solo-gener
 
 3. **No cross-iteration compression.** Running N iterations does NOT give the orchestrator permission to shortcut any of them. Budget accordingly. If budget runs out mid-batch, stop cleanly at the end of the last fully-completed iteration and report the partial delivery — do not degrade later iterations to fit.
 
-4. **Iteration isolation.** Each iteration writes its own file and produces its own scorecard trail. No iteration reuses context from another beyond the cross-batch diversity rules (brain rotation, opening-hook uniqueness, angle rotation).
+4. **Iteration isolation.** Each iteration writes its own file and produces its own scorecard trail. No iteration reuses context from another beyond the cross-batch diversity rules (brain rotation, opening-hook uniqueness, angle rotation, reference deck).
 
 5. **Standalone wins every conflict.** If any embedded description in THIS pipeline or in run-solo-generate-pipeline.md contradicts a rule from the underlying layer tasks (revise-hook.md, revise-body.md, etc.), the layer task WINS. No exceptions.
 
@@ -89,6 +89,7 @@ task:
 
   dependencies:
     - tasks/run-solo-generate-pipeline.md
+    - data/reference-sampling-protocol.md
     - tasks/decode-patterns.md
     - tasks/generate-ads.md
     - tasks/revise-hook.md
@@ -156,25 +157,43 @@ steps:
         instruction: |
           - If count > 15: emit soft warning (continue in YOLO)
 
-      - action: ensure_decode_exists
+      - action: ensure_decode_fresh
         instruction: |
-          If data/{niche}/pattern-analysis.yaml or data/{niche}/synthesis-brief.md
-          missing, run tasks/decode-patterns.md once before starting the batch loop.
-          This avoids running decode N times.
+          Apply the DECODE FRESHNESS check from data/reference-sampling-protocol.md
+          (Rule 5) to data/{niche}/pattern-analysis.yaml + synthesis-brief.md.
+          If missing, legacy (no source_fingerprint) or stale (sha256 of
+          input/{niche}/reference-ads.md changed), run tasks/decode-patterns.md
+          ONCE before starting the batch loop. Never per iteration.
+
+      - action: draw_reference_deck
+        instruction: |
+          Draw the reference deck with the SHELL command from
+          data/reference-sampling-protocol.md (Rule 2). Each iteration needs
+          3 cards (1 primary anchor + 2 support anchors), so deal 3 x {count}
+          cards, drawing new decks per Rule 3 when one runs out (the 3 refs of
+          one iteration must be distinct). Never walk the pool in file order.
+
+      - action: shuffle_brain_bank
+        instruction: |
+          Shuffle the 11-brain bank with the shell shuffle command (protocol
+          Rule 2). Deal lead brains in that shuffled order (NOT a fixed
+          Halbert, Schwartz, Bencivenga... sequence).
 
       - action: build_iteration_plan
         instruction: |
-          Build an N-row iteration plan. Each row pre-assigns a different lead brain
-          from the 11-brain bank, cycling through to maximize diversity. If
-          count > brain_bank_size, allow repeats but try to space them apart.
+          Build an N-row iteration plan. Each row pre-assigns:
+          - 3 anchor refs dealt from the deck (primary = first card of the row)
+          - A different lead brain dealt from the shuffled brain bank. If
+            count > brain_bank_size, reshuffle and keep repeats spaced apart.
 
           Store the plan as an in-memory iteration table:
-          | Iter | Source   | Lead Brain  | Source Tag |
-          |------|----------|-------------|------------|
-          | 01   | generate | Halbert     | gen        |
-          | 02   | generate | Schwartz    | gen        |
-          | 03   | generate | Bencivenga  | gen        |
+          | Iter | Source   | Anchor Refs (primary, support) | Lead Brain  | Source Tag |
+          |------|----------|--------------------------------|-------------|------------|
+          | 01   | generate | 17, 4, 11                      | Collier     | gen        |
+          | 02   | generate | 2, 19, 8                       | Halbert     | gen        |
+          | 03   | generate | 13, 6, 20                      | Wiebe       | gen        |
           | ...
+          (example values — real ones come from the shell draws)
 
       - action: log
         message: |
@@ -184,6 +203,7 @@ steps:
           Layers per iteration: {layers}
           Iteration plan built: {count} rows
           Lead brains assigned: {brain_list}
+          REFERENCE DRAW: ref_count={ref_count} | deck={deck} | mode={selection_mode}
 
   # ══════════════════════════════════════════════════════
   # PHASE 1: BATCH EXECUTION LOOP
@@ -207,13 +227,14 @@ steps:
         instruction: |
           For iteration K in 1..count:
 
-          1. Read iteration plan row K → get lead brain assignment
+          1. Read iteration plan row K → get anchor refs and lead brain assignment
 
           2. Invoke tasks/run-solo-generate-pipeline.md with:
              - source = generate (hardcoded)
              - layers = {layers}
              - pause = false (always YOLO in batch mode)
              - pre_assigned_brain = plan[K].lead_brain
+             - pre_assigned_refs = plan[K].anchor_refs (the nested run must NOT re-draw)
              - output_override = output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/ad-{KK}-gen.md
              (KK is the zero-padded iteration index)
 
@@ -254,15 +275,18 @@ steps:
           - Count: {count}
           - Source mode: generate
           - Layers per iteration: {layers}
+          - Ref count in pool: {ref_count}
+          - Reference deck (drawn order): {deck}
+          - Selection mode: {selection_mode}
           - Timestamp: {YYYYMMDD-HHmm}
           - Batch folder: output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/
 
           ## Iteration Index
 
-          | # | Brain | File | Hook | Body | CTA | Composite |
-          |---|-------|------|------|------|-----|-----------|
-          | 01 | Halbert | ad-01-gen.md | 87 | 91 | 89 | 89 |
-          | 02 | Schwartz | ad-02-gen.md | 85 | 88 | 92 | 88 |
+          | # | Refs | Brain | File | Hook | Body | CTA | Composite |
+          |---|------|-------|------|------|------|-----|-----------|
+          | 01 | 17, 4, 11 | Collier | ad-01-gen.md | 87 | 91 | 89 | 89 |
+          | 02 | 2, 19, 8 | Halbert | ad-02-gen.md | 85 | 88 | 92 | 88 |
           | ... |
 
           ## Aggregate Stats
@@ -272,6 +296,7 @@ steps:
           - Average CTA score: {avg_cta}
           - Average composite: {avg_composite}
           - Lead brains used: {brain_list}
+          - Reference coverage: {distinct_refs_used}/{ref_count}
           - Master hook types used: {type_list}
           - Sub-personas used: {persona_list}
 

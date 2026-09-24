@@ -1,6 +1,6 @@
 # run-solo-transmute-batch-pipeline
 
-Batch wrapper for the vertical solo-transmute pipeline. Runs `*solo-transmute` N times — cycling through the reference pool — to produce N fully-revised transmuted ads at max quality.
+Batch wrapper for the vertical solo-transmute pipeline. Runs `*solo-transmute` N times — each iteration against a reference DRAWN AT RANDOM (deck without replacement, see `data/reference-sampling-protocol.md`) — to produce N fully-revised transmuted ads at max quality.
 
 ---
 
@@ -18,7 +18,7 @@ Every iteration (1..N) in this batch pipeline MUST execute `tasks/run-solo-trans
 
 3. **No cross-iteration compression.** Running N iterations does NOT give the orchestrator permission to shortcut any of them. Budget accordingly. If budget runs out mid-batch, stop cleanly at the end of the last fully-completed iteration and report the partial delivery — do not degrade later iterations to fit.
 
-4. **Iteration isolation.** Each iteration writes its own file and produces its own scorecard trail. No iteration reuses context from another beyond the cross-batch diversity rules (brain rotation, opening-hook uniqueness, reference cycling).
+4. **Iteration isolation.** Each iteration writes its own file and produces its own scorecard trail. No iteration reuses context from another beyond the cross-batch diversity rules (brain rotation, opening-hook uniqueness, reference deck).
 
 5. **Standalone wins every conflict.** If any embedded description in THIS pipeline or in run-solo-transmute-pipeline.md contradicts a rule from the underlying layer tasks (revise-hook.md, revise-body.md, etc.), the layer task WINS. No exceptions.
 
@@ -34,7 +34,7 @@ Every level loads the next level IN FULL. Zero summarization.
 
 ### Why this protocol exists
 
-Solo-transmute-batch's value proposition is "N transmuted ads, each at standalone quality, mapped one-to-one against cycling references". If any link in the delegation chain is shortcut, the promise breaks. This protocol makes the chain enforceable end-to-end.
+Solo-transmute-batch's value proposition is "N transmuted ads, each at standalone quality, mapped one-to-one against references drawn at random from the whole pool". If any link in the delegation chain is shortcut, the promise breaks. This protocol makes the chain enforceable end-to-end.
 
 ---
 
@@ -54,16 +54,18 @@ task:
     ads in one shot. Instead of typing `*solo-transmute {niche} {N}` multiple
     times manually, it runs N INDEPENDENT vertical solo-transmute pipelines —
     each ad gets the full depth of a standalone command at every layer, AND
-    each iteration maps to a different reference from the niche pool (cycling
-    through them).
+    each iteration maps to a reference DRAWN AT RANDOM from the whole niche
+    pool (shuffled deck, no repeats until every reference has been used —
+    see data/reference-sampling-protocol.md).
 
     Cost: significantly higher than running a single solo-transmute. Budget:
     expect ~N × the cost of one *solo-transmute (which itself runs all 7 layers
     at standalone depth).
 
     Benefit: every ad in the batch is treated as if it were the only ad in the
-    world. No compression. No rushing. Diverse coverage of the reference pool
-    by design.
+    world. No compression. No rushing. Random, non-repeating coverage of the
+    WHOLE reference pool by design (a batch of 10 over 20 refs can land on
+    any of the 20, never just the first 10).
 
     Use when quality per ad matters more than throughput AND you want a batch
     of transmutes covering different reference structures.
@@ -91,6 +93,7 @@ task:
 
   dependencies:
     - tasks/run-solo-transmute-pipeline.md
+    - data/reference-sampling-protocol.md
     - tasks/decode-patterns.md
     - tasks/transmute-ads.md
     - tasks/revise-hook.md
@@ -159,30 +162,45 @@ steps:
       - action: warn_thresholds
         instruction: |
           - If count > 15: emit soft warning (continue in YOLO)
-          - If count is NOT a multiple of ref_count: emit soft warning (continue,
-            does not block). Some references will be transmuted more than once.
+          - If count > ref_count: emit info note (continue). The deck is
+            reshuffled after every ref_count iterations, so some references will
+            be transmuted more than once (never back-to-back).
 
-      - action: ensure_decode_exists
+      - action: ensure_decode_fresh
         instruction: |
-          If data/{niche}/pattern-analysis.yaml or data/{niche}/synthesis-brief.md
-          missing, run tasks/decode-patterns.md once before starting the batch loop.
-          This avoids running decode N times.
+          Apply the DECODE FRESHNESS check from data/reference-sampling-protocol.md
+          (Rule 5) to data/{niche}/pattern-analysis.yaml + synthesis-brief.md.
+          If missing, legacy (no source_fingerprint) or stale (sha256 of
+          input/{niche}/reference-ads.md changed), run tasks/decode-patterns.md
+          ONCE before starting the batch loop. Never per iteration.
+
+      - action: draw_reference_deck
+        instruction: |
+          Draw the reference deck with the SHELL command from
+          data/reference-sampling-protocol.md (Rule 2). Use the printed
+          ref_count and deck verbatim. If count > ref_count, draw additional
+          decks per Rule 3 until there are {count} cards (no back-to-back repeat
+          at deck boundaries). Never pick references "mentally" and never walk
+          the pool in file order.
 
       - action: build_iteration_plan
         instruction: |
           Build an N-row iteration plan. Each row pre-assigns:
-          - A reference index: iteration K uses reference #((K-1) mod ref_count) + 1
-          - A DIFFERENT lead brain per iteration (cycling through brain bank;
-            if count > brain_bank_size, allow repeats but space them apart)
+          - A reference index: iteration K uses deck[K] (the K-th card dealt from
+            the shuffled deck drawn above — NOT file order)
+          - A DIFFERENT lead brain per iteration: shuffle the brain bank with the
+            shell shuffle command (protocol Rule 2) and deal in that order;
+            if count > brain_bank_size, reshuffle and keep repeats spaced apart
 
           Source-tag is `tmt{NN}` where NN is the zero-padded reference index.
 
           Store the plan as an in-memory iteration table:
           | Iter | Ref Index | Lead Brain  | Source Tag |
           |------|-----------|-------------|------------|
-          | 01   | 1         | Halbert     | tmt01      |
-          | 02   | 2         | Schwartz    | tmt02      |
-          | 03   | 3         | Bencivenga  | tmt03      |
+          | 01   | 14        | Kern        | tmt14      |
+          | 02   | 3         | Halbert     | tmt03      |
+          | 03   | 9         | Collier     | tmt09      |
+          (example values — real ones come from the shell draw)
           | ...
 
       - action: log
@@ -194,7 +212,7 @@ steps:
           Layers per iteration: {layers}
           Iteration plan built: {count} rows
           Lead brains assigned: {brain_list}
-          References cycled: {ref_cycle_list}
+          REFERENCE DRAW: ref_count={ref_count} | deck={deck} | mode={selection_mode}
 
   # ══════════════════════════════════════════════════════
   # PHASE 1: BATCH EXECUTION LOOP
@@ -222,7 +240,8 @@ steps:
 
           2. Invoke tasks/run-solo-transmute-pipeline.md with:
              - source = transmute (hardcoded)
-             - ref_index = plan[K].ref_index (explicit, not random)
+             - ref_index = plan[K].ref_index (already drawn by the batch deck —
+               the nested run must NOT re-draw; selection_mode = batch-deck)
              - layers = {layers}
              - pause = false (always YOLO in batch mode)
              - pre_assigned_brain = plan[K].lead_brain
@@ -266,6 +285,8 @@ steps:
           - Count: {count}
           - Source mode: transmute
           - Ref count in pool: {ref_count}
+          - Reference deck (drawn order): {deck}
+          - Selection mode: {selection_mode}
           - Layers per iteration: {layers}
           - Timestamp: {YYYYMMDD-HHmm}
           - Batch folder: output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/
@@ -274,8 +295,8 @@ steps:
 
           | # | Ref | Brain | File | Hook | Body | CTA | Composite |
           |---|-----|-------|------|------|------|-----|-----------|
-          | 01 | 1 | Halbert | ad-01-tmt01.md | 87 | 91 | 89 | 89 |
-          | 02 | 2 | Schwartz | ad-02-tmt02.md | 85 | 88 | 92 | 88 |
+          | 01 | 14 | Kern | ad-01-tmt14.md | 87 | 91 | 89 | 89 |
+          | 02 | 3 | Halbert | ad-02-tmt03.md | 85 | 88 | 92 | 88 |
           | ... |
 
           ## Aggregate Stats
@@ -285,7 +306,7 @@ steps:
           - Average CTA score: {avg_cta}
           - Average composite: {avg_composite}
           - Lead brains used: {brain_list}
-          - References cycled: {ref_cycle_list}
+          - Reference coverage: {distinct_refs_used}/{ref_count} (refs used: {ref_list})
           - Master hook types used: {type_list}
           - Sub-personas used: {persona_list}
 

@@ -22,9 +22,9 @@ Every iteration (1..N) in this batch pipeline MUST execute `tasks/run-solo-sexy-
 
 5. **Standalone wins every conflict.** If any embedded description in THIS pipeline or in run-solo-sexy-pipeline.md contradicts a rule from the underlying layer tasks, the layer task WINS. No exceptions.
 
-6. **Decode runs ONCE.** The Sexy Canvas decode (tasks/decode-sexy-canvas.md) is invoked ONCE in Phase 0 to produce sexy-canvas-analysis.yaml + sexy-synthesis-brief.md. All N iterations reuse those artifacts.
+6. **Decode runs ONCE (and only when stale).** The Sexy Canvas decode (tasks/decode-sexy-canvas.md) is invoked at most ONCE in Phase 0 — when the artifacts are missing or their fingerprint no longer matches `input/{niche}/reference-ads.md` (see `data/reference-sampling-protocol.md` Rule 5). All N iterations reuse those artifacts.
 
-7. **Combos are assigned ONE AT A TIME from a pre-built iteration plan.** Phase 0 builds an iteration plan with N rows, each row carrying one unique Power Combo (drawn first from the niche-winning combos in the brief, then from absent_combos, then synthesized novel combos if N exceeds the brief's combo pool). Each iteration reads its own row when it runs — no iteration sees more than its own combo.
+7. **Combos are assigned ONE AT A TIME from a pre-built iteration plan.** Phase 0 builds an iteration plan with N rows, each row carrying one unique Power Combo (drawn first from the niche-winning combos in the brief, then from absent_combos, then synthesized novel combos if N exceeds the brief's combo pool — order SHUFFLED inside each tier) plus one anchor reference dealt from a shuffled deck of the whole pool. Each iteration reads its own row when it runs — no iteration sees more than its own combo.
 
 8. **All 7 layers apply per iteration (with SEXY PRESERVATION RULES).** Unlike a "raw sexy batch" that would skip hook/body/cta/upgrade, this squad's solo-sexy ALWAYS runs all 7 layers, gated by per-layer SEXY PRESERVATION RULES that protect the Power Combo, archetype voice, Sexy Canvas Map, 5-Layer Framework Answers, mechanism name, and ZERO-COMPLIANCE authorizations. Combo Coherence /10 is re-evaluated after every layer — drops below 7/10 trigger a retry (max 2 per layer).
 
@@ -117,6 +117,7 @@ task:
 
   dependencies:
     - tasks/run-solo-sexy-pipeline.md
+    - data/reference-sampling-protocol.md
     - tasks/decode-sexy-canvas.md
     - tasks/generate-sexy-ads.md
     - tasks/revise-hook.md
@@ -195,10 +196,12 @@ steps:
     actions:
       - action: check_decode_artifacts
         instruction: |
-          Check if data/{niche}/sexy-canvas-analysis.yaml exists.
-          Check if data/{niche}/sexy-synthesis-brief.md exists.
-          If either is missing, run tasks/decode-sexy-canvas.md ONCE here.
-          All N iterations will reuse these artifacts — decode is NOT run per iteration.
+          Apply the DECODE FRESHNESS check from data/reference-sampling-protocol.md
+          (Rule 5) to data/{niche}/sexy-canvas-analysis.yaml + sexy-synthesis-brief.md.
+          If either is missing, legacy (no source_fingerprint) or stale (sha256
+          of input/{niche}/reference-ads.md changed), run
+          tasks/decode-sexy-canvas.md ONCE here. All N iterations will reuse
+          these artifacts — decode is NOT run per iteration.
 
       - action: load_decode_artifacts
         instruction: |
@@ -226,6 +229,13 @@ steps:
           2. After winning combos exhausted: take combos from absent_combos
              (the opportunity space — combos absent from references but
              consistent with the niche). These are the "open territory" combos.
+          SHUFFLE INSIDE EACH TIER: before consuming a tier, shuffle its combos
+          with the shell shuffle command (data/reference-sampling-protocol.md
+          Rule 2). The tier priority stays (winning → absent → synthesized),
+          but WHICH winning combos a batch smaller than the tier gets, and in
+          which order, is random — so repeated batches do not always open with
+          the same top-ranked combos.
+
           3. After absent_combos exhausted (rare, only triggers when N is large):
              synthesize novel combos by pairing triggers that haven't been used
              yet across the batch, prioritizing triggers that are still missing
@@ -242,14 +252,21 @@ steps:
             Tribe). Invent and document only when N exceeds 14 or when none
             of the 14 fit.
 
+      - action: draw_reference_deck
+        instruction: |
+          Draw the reference deck with the SHELL command from
+          data/reference-sampling-protocol.md (Rule 2). Deal 1 card per
+          iteration as its anchor reference (new decks per Rule 3 if
+          count > ref_count). Never walk the pool in file order.
+
       - action: build_iteration_plan_table
         instruction: |
           Build the iteration plan table. Each row carries everything an iteration
           needs to run independently.
 
-          | Iter | Combo Name | Triggers | Archetype | Voice Profile | Suggested Mechanism | Hook Trigger Plan (4 hooks) | Strategic Note |
-          |------|-----------|----------|-----------|---------------|--------------------|-----------------------------|----------------|
-          | 01   | The Rebel | [wrath, freedom] | Rebel | provocative, defiant, anti-system | {mech name from inventory} | primary=wrath, alt_a=freedom, alt_b=wrath, alt_c=freedom | "..." |
+          | Iter | Anchor Ref | Combo Name | Triggers | Archetype | Voice Profile | Suggested Mechanism | Hook Trigger Plan (4 hooks) | Strategic Note |
+          |------|------------|-----------|----------|-----------|---------------|--------------------|-----------------------------|----------------|
+          | 01   | 12         | The Rebel | [wrath, freedom] | Rebel | provocative, defiant, anti-system | {mech name from inventory} | primary=wrath, alt_a=freedom, alt_b=wrath, alt_c=freedom | "..." |
           | 02   | ...
           | ...
           | NN   | ...
@@ -283,6 +300,7 @@ steps:
           Triggers covered across batch: {trigger_count}/14
           Mechanisms used (rotated): {mechanism_list}
           Archetypes used: {archetype_list}
+          REFERENCE DRAW: ref_count={ref_count} | deck={deck} | mode={selection_mode}
 
   # ══════════════════════════════════════════════════════
   # PHASE 1: BATCH EXECUTION LOOP
@@ -312,6 +330,7 @@ steps:
 
           2. Invoke tasks/run-solo-sexy-pipeline.md with:
              - pre_assigned_combo = plan[K]
+             - pre_assigned_ref = plan[K].anchor_ref (the nested run must NOT re-draw)
              - layers = {layers}  (default: all 7)
              - pause = false (always YOLO in batch mode)
              - output_override = output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/ad-{KK}-sexy.md
@@ -363,13 +382,16 @@ steps:
           - Timestamp: {YYYYMMDD-HHmm}
           - Batch folder: output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/
           - Compliance mode: ZERO (full Id activation authorized)
+          - Ref count in pool: {ref_count}
+          - Reference deck (drawn order): {deck}
+          - Selection mode: {selection_mode}
 
           ## Iteration Index
 
-          | # | Combo | Triggers | Archetype | Mechanism | File | Sexy /50 | Hook /100 | Body /100 | CTA /100 | Upgrade /40 | Pictures /40 | Loops /40 | Triggers /100 | Final CC /10 |
-          |---|-------|----------|-----------|-----------|------|----------|-----------|-----------|----------|-------------|--------------|-----------|---------------|--------------|
-          | 01 | The Rebel | wrath + freedom | Rebel | {mech} | ad-01-sexy.md | 47 | 89 | 91 | 87 | 34 | 36 | 38 | 92 | 9 |
-          | 02 | The Seducer | lust + vanity | Seducer | {mech} | ad-02-sexy.md | 45 | 86 | 90 | 88 | 36 | 38 | 36 | 89 | 8 |
+          | # | Ref | Combo | Triggers | Archetype | Mechanism | File | Sexy /50 | Hook /100 | Body /100 | CTA /100 | Upgrade /40 | Pictures /40 | Loops /40 | Triggers /100 | Final CC /10 |
+          |---|-----|-------|----------|-----------|-----------|------|----------|-----------|-----------|----------|-------------|--------------|-----------|---------------|--------------|
+          | 01 | 12 | The Rebel | wrath + freedom | Rebel | {mech} | ad-01-sexy.md | 47 | 89 | 91 | 87 | 34 | 36 | 38 | 92 | 9 |
+          | 02 | 5 | The Seducer | lust + vanity | Seducer | {mech} | ad-02-sexy.md | 45 | 86 | 90 | 88 | 36 | 38 | 36 | 89 | 8 |
           | ... |
 
           ## Aggregate Stats
@@ -387,6 +409,7 @@ steps:
           - Triggers covered across batch: {trigger_count}/14
           - Mechanisms used: {mechanism_list}
           - Archetypes used: {archetype_list}
+          - Reference coverage: {distinct_refs_used}/{ref_count}
 
           ## Cross-Batch Diversity Verification
 

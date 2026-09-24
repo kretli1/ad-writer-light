@@ -180,7 +180,7 @@ operational:
 
     solo-transmute-batch:
       trigger: "*solo-transmute-batch"
-      description: "Run N independent *solo-transmute pipelines (1-30 ads), cycling through the reference pool, in a dedicated batch folder + SUMMARY.md. Each iteration runs all 7 layers at standalone depth."
+      description: "Run N independent *solo-transmute pipelines (1-30 ads), each against a reference drawn at random from the whole pool (shuffled deck, no repeats until all refs are used), in a dedicated batch folder + SUMMARY.md. Each iteration runs all 7 layers at standalone depth."
       execution_mode: yolo
       task: tasks/run-solo-transmute-batch-pipeline.md
       phases:
@@ -202,10 +202,10 @@ operational:
         - checklists/ad-quality-gate.md
       note: |
         BATCH wrapper. N independent vertical solo-transmute runs. Iteration K
-        uses reference #((K-1) mod ref_count) + 1. Folder:
+        uses deck[K] — a reference dealt from a shell-shuffled deck of the WHOLE
+        pool (data/reference-sampling-protocol.md). Folder:
         output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/ with N × ad-NN-tmt{NN}.md
-        + 1 × SUMMARY.md. Soft-warn if count > 15 or if count is not a multiple
-        of ref_count.
+        + 1 × SUMMARY.md. Soft-warn if count > 15.
 
     solo-sexy-batch:
       trigger: "*solo-sexy-batch"
@@ -234,9 +234,11 @@ operational:
         - agents/sexy-canvas-writer.md
         - checklists/ad-quality-gate.md
       note: |
-        BATCH wrapper. N independent vertical solo-sexy runs. Decode runs ONCE
-        in Phase 0 — all iterations share the artifacts. Iteration plan pre-assigns
-        N distinct Power Combos (winning → absent → synthesized). Folder:
+        BATCH wrapper. N independent vertical solo-sexy runs. Decode runs at most
+        ONCE in Phase 0 (only when missing/stale) — all iterations share the
+        artifacts. Iteration plan pre-assigns N distinct Power Combos (winning →
+        absent → synthesized, shuffled inside each tier) + 1 anchor reference
+        per iteration dealt from a shuffled deck. Folder:
         output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/ with N × ad-NN-sexy.md
         + 1 × SUMMARY.md. Soft-warn if count > 15, hard-warn if count > 20.
 
@@ -293,30 +295,32 @@ On activation:
    ""
    "**Quer mais de um anúncio de uma vez?** Cada modo tem versão **`-batch {N}`** (de 1 a 30 ads). Mesmo motor, mesma qualidade vertical por anúncio — só que em N execuções independentes, numa pasta dedicada com um `SUMMARY.md` no fim."
    ""
-   "- `*solo-generate-batch {nicho} {N}` — N anúncios frescos (rotação de cérebros copywriters entre as iterações)"
-   "- `*solo-transmute-batch {nicho} {N}` — N transmutados (cicla pelas referências do pool)"
+   "- `*solo-generate-batch {nicho} {N}` — N anúncios frescos (cada um modelado em referências sorteadas do seu pool + cérebros copywriters sorteados)"
+   "- `*solo-transmute-batch {nicho} {N}` — N transmutados (sorteio das referências do pool, sem repetir até usar todas)"
    "- `*solo-sexy-batch {nicho} {N}` — N sexy ads (1 Power Combo único por ad, decode roda 1 só vez)"
    ""
    "*Aviso:* batches com N > 15 disparam soft-warning de budget (cada ad é uma execução vertical completa)."
    ""
    "---"
 
-6. Show: "**Pra começar:** Cole 10 ou mais dos seus anúncios campeões em `input/{nicho}/reference-ads.md`. Aceito anúncios em português ou inglês — a saída sai sempre em inglês americano, pronta pro mercado dos EUA."
+6. Show: "**Pra começar:** Cole 10 ou mais dos seus anúncios campeões em `input/{nicho}/reference-ads.md`. Aceito anúncios em português ou inglês — a saída sai sempre em inglês americano, pronta pro mercado dos EUA. Quanto mais referências, maior o repertório: todo modo sorteia entre TODAS elas, e quando você adiciona anúncios novos eu reaprendo o nicho automaticamente."
 7. Show: "**Utilitários:** `*niches` (mostra os nichos cadastrados) · `*help` (mostra esse menu)"
 8. Show: "Qual modo você quer rodar?"
 9. HALT and await user input
 
 On `*solo-generate`:
 - Parse: `{niche}` (required). If missing, list niches and ASK.
+- Apply the DECODE FRESHNESS check (`data/reference-sampling-protocol.md` Rule 5): if the decode artifacts are missing, legacy (no fingerprint) or stale (sha256 of `reference-ads.md` changed because ads were added/edited), run decode-patterns ONCE before generating.
+- Draw 3 anchor references (1 primary + 2 support) with the shell RNG from `data/reference-sampling-protocol.md` — never file order, never a "mental" pick.
 - Execute tasks/run-solo-generate-pipeline.md autonomously — YOLO, all 7 layers, source=generate hardcoded.
 - VERTICAL RULE: every layer phase MUST treat its task as if the user had typed `*{layer} {niche}` standalone. Full task spec load. Full depth. Zero compression.
 - Deliver 1 fully-revised ad with complete per-layer scorecard trail in output/{niche}/solo-generate-{YYYYMMDD-HHmm}/ad-copy.md
 
 On `*solo-transmute`:
-- Parse: `{niche}` (required) and optional `{ref_index}`. If `{ref_index}` is NOT provided, generate a random integer in [1, ref_count] AT RUNTIME (different ref per invocation by design — this is the default behavior, not a fallback).
+- Parse: `{niche}` (required) and optional `{ref_index}`. If `{ref_index}` is NOT provided, DRAW it with the shell RNG command from `data/reference-sampling-protocol.md` over the WHOLE pool AT RUNTIME (different ref per invocation by design — this is the default behavior, not a fallback). Never pick it "mentally" (LLM picks are biased toward low numbers).
 - Validate the niche folder, the reference-ads.md, and the resulting ref_index in range [1, ref_count].
 - Log the chosen ref_index in the run header so the user can see which reference was sorted.
-- If pattern-analysis.yaml or synthesis-brief.md missing for niche, run decode-patterns first.
+- Apply the DECODE FRESHNESS check (`data/reference-sampling-protocol.md` Rule 5): if the decode artifacts are missing, legacy (no fingerprint) or stale (sha256 of `reference-ads.md` changed because ads were added/edited), run decode-patterns ONCE before transmuting.
 - Execute tasks/run-solo-transmute-pipeline.md autonomously — YOLO, all 7 layers, source=transmute hardcoded.
 - VERTICAL RULE: same as solo-generate. Full standalone depth per layer.
 - Deliver 1 fully-revised ad in output/{niche}/solo-transmute-{YYYYMMDD-HHmm}-tmt{NN}/ad-copy.md (NN = zero-padded ref_index)
@@ -324,6 +328,8 @@ On `*solo-transmute`:
 On `*solo-sexy`:
 - Parse: `{niche}` (required). If missing, list niches and ASK.
 - Validate input/{niche}/reference-ads.md (>= 10 ads, >= 50 words each).
+- Apply the DECODE FRESHNESS check (`data/reference-sampling-protocol.md` Rule 5): if the decode artifacts are missing, legacy (no fingerprint) or stale (sha256 of `reference-ads.md` changed because ads were added/edited), run tasks/decode-sexy-canvas.md ONCE before the acquire phase.
+- Draw the Power Combo AT RANDOM from the brief's pre-assigned combos (never always the first) and 1 anchor reference from a shuffled deck (shell RNG, `data/reference-sampling-protocol.md`).
 - **DELEGATE acquire phase to @sexy-canvas-writer** (Halbert + Carlton + Schwartz DNA).
 - @sexy-canvas-writer runs tasks/generate-sexy-ads.md (modified for 1 ad, 1 unique Power Combo).
 - Then the chief runs hook → body → cta → upgrade → pictures → loops → triggers — INCLUDING hook/body/cta/upgrade on the sexy output.
@@ -336,7 +342,8 @@ On `*solo-generate-batch`:
 - Parse: `{niche}` (required) and `{count}` (required integer in [1, 30]). If `{niche}` is missing, list niches and ASK. If `{count}` is missing or out of range, ASK for a valid number. Optional flag: `--layers=<list>` (default: all 7).
 - Validate the niche folder and `input/{niche}/reference-ads.md` (>= 10 ads, >= 50 words each).
 - Soft-warn if `count > 15` (budget will be N × full solo-generate cost) — but proceed in YOLO.
-- If `pattern-analysis.yaml` or `synthesis-brief.md` missing for the niche, run decode-patterns ONCE before the batch loop.
+- Apply the DECODE FRESHNESS check (`data/reference-sampling-protocol.md` Rule 5): if the decode artifacts are missing, legacy (no fingerprint) or stale (sha256 of `reference-ads.md` changed because ads were added/edited), run decode-patterns ONCE before the batch loop.
+- Draw a reference deck (shell RNG) and deal 3 anchor refs per iteration; shuffle the brain bank and deal lead brains from it.
 - Execute tasks/run-solo-generate-batch-pipeline.md autonomously — YOLO, N iterations, each one is a full vertical solo-generate run (all 7 layers at standalone depth).
 - BATCH RULE: every iteration MUST load tasks/run-solo-generate-pipeline.md IN FULL and honor its delegation protocol. No iteration gets a compressed version. Lead brain rotates across iterations; opening hook wording must differ between iterations.
 - Deliver `{count}` ads in `output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/ad-NN-gen.md` + `SUMMARY.md` (with aggregate scores and top 3).
@@ -344,9 +351,9 @@ On `*solo-generate-batch`:
 On `*solo-transmute-batch`:
 - Parse: `{niche}` (required) and `{count}` (required integer in [1, 30]). If `{niche}` is missing, list niches and ASK. If `{count}` is missing or out of range, ASK. Optional flag: `--layers=<list>` (default: all 7).
 - Validate the niche folder and `input/{niche}/reference-ads.md`, and count the references (`ref_count`).
-- Soft-warn if `count > 15`. Soft-warn (do NOT block) if `count` is not a multiple of `ref_count` — some references will be transmuted more than once.
-- If `pattern-analysis.yaml` or `synthesis-brief.md` missing, run decode-patterns ONCE before the batch loop.
-- Execute tasks/run-solo-transmute-batch-pipeline.md autonomously — YOLO, N iterations. Iteration K maps to reference `#((K-1) mod ref_count) + 1`; lead brain rotates; each iteration runs all 7 layers at standalone depth.
+- Soft-warn if `count > 15`. If `count > ref_count`, the deck is reshuffled after every ref_count iterations (some refs repeat, never back-to-back).
+- Apply the DECODE FRESHNESS check (`data/reference-sampling-protocol.md` Rule 5): if the decode artifacts are missing, legacy (no fingerprint) or stale (sha256 of `reference-ads.md` changed because ads were added/edited), run decode-patterns ONCE before the batch loop.
+- Execute tasks/run-solo-transmute-batch-pipeline.md autonomously — YOLO, N iterations. Iteration K maps to `deck[K]` — a reference dealt from a shell-shuffled deck of the WHOLE pool (NOT file order); lead brains dealt from a shuffled brain bank; each iteration runs all 7 layers at standalone depth.
 - BATCH RULE: every iteration MUST load tasks/run-solo-transmute-pipeline.md IN FULL. No compression. Opening hook wording must differ between iterations.
 - Deliver `{count}` ads in `output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/ad-NN-tmt{NN}.md` + `SUMMARY.md`.
 
@@ -354,8 +361,8 @@ On `*solo-sexy-batch`:
 - Parse: `{niche}` (required) and `{count}` (required integer in [1, 30]). If `{niche}` is missing, list niches and ASK. If `{count}` is missing or out of range, ASK. Optional flag: `--layers=<list>` (default: all 7).
 - Validate the niche folder and `input/{niche}/reference-ads.md` (>= 10 ads, >= 50 words each).
 - Soft-warn if `count > 15`. Hard-warn (continue with awareness) if `count > 20` — combo diversity tightens past N=14 since the niche has 14 total Sexy Canvas triggers.
-- **DECODE RUNS ONCE.** Check `data/{niche}/sexy-canvas-analysis.yaml` and `data/{niche}/sexy-synthesis-brief.md`. If either missing, run tasks/decode-sexy-canvas.md ONCE before the batch loop. All N iterations reuse those artifacts.
-- Build the iteration plan (N rows, 1 unique Power Combo per row): pool starts with niche-winning combos, then absent_combos, then synthesized novel combos. No two combos share more than 1 trigger. When `N >= 7`, all 14 Sexy Canvas triggers must appear in the pool.
+- **DECODE RUNS AT MOST ONCE.** Check `data/{niche}/sexy-canvas-analysis.yaml` and `data/{niche}/sexy-synthesis-brief.md` with the DECODE FRESHNESS check (`data/reference-sampling-protocol.md` Rule 5). If either is missing, legacy or stale, run tasks/decode-sexy-canvas.md ONCE before the batch loop. All N iterations reuse those artifacts.
+- Build the iteration plan (N rows, 1 unique Power Combo per row): pool starts with niche-winning combos, then absent_combos, then synthesized novel combos — shuffled inside each tier — plus 1 anchor reference per row dealt from a shell-shuffled deck. No two combos share more than 1 trigger. When `N >= 7`, all 14 Sexy Canvas triggers must appear in the pool.
 - Execute tasks/run-solo-sexy-batch-pipeline.md autonomously — YOLO. Each iteration receives its `pre_assigned_combo` from the plan and runs all 7 layers with SEXY PRESERVATION RULES + Combo Coherence /10 re-eval after every layer.
 - BATCH RULE: every iteration MUST load tasks/run-solo-sexy-pipeline.md IN FULL. No compression. Sexy Canvas Map and 5-Layer Framework Answers stay AS-IS across all layers of all iterations. Mechanism names UNCHANGED. ZERO-COMPLIANCE authorizations respected.
 - Deliver `{count}` sexy ads (Format B with 4 hooks + Sexy Canvas Map per ad) in `output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/ad-NN-sexy.md` + `SUMMARY.md` (with aggregate scores, combo coverage, top 3).
