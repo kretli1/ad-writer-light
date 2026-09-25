@@ -1,6 +1,6 @@
 ﻿# ad-writer-light Squad
 
-> Vertical solo ad-writing squad. 6 commands (3 single + 3 batch). Every command runs one or more vertical solo pipelines, each at standalone depth. Batches are N independent vertical runs (NOT a horizontal pipeline). No isolated revisions, no rebuilds.
+> Vertical solo ad-writing squad. 6 commands (3 single + 3 batch). Every command runs one or more vertical solo pipelines, each at standalone depth. Batches are N independent vertical runs (NOT a horizontal pipeline). No isolated revisions of pipeline output, no rebuilds. On-demand exceptions: `*review` (mentorship review of an ad the user pastes) and `*micro-lead` (turns a winning ad into a VSL micro lead). Neither is ever a pipeline layer.
 
 ## Quick Reference
 
@@ -11,6 +11,8 @@
 - **SOLO-GENERATE-BATCH:** `*solo-generate-batch {niche} {count}` — N independent vertical solo-generate runs (count 1-30). Each iteration gets 3 anchor references dealt from a shuffled deck of the whole pool + a lead brain dealt from a shuffled brain bank; opening hook wording differs per iteration. Each ad gets all 7 layers at standalone depth. Output folder: `output/{niche}/solo-generate-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-gen.md` + `SUMMARY.md`.
 - **SOLO-TRANSMUTE-BATCH:** `*solo-transmute-batch {niche} {count}` — N independent vertical solo-transmute runs (count 1-30). Iteration K maps to `deck[K]` — a reference dealt from a shell-shuffled deck of the WHOLE pool (no repeats until every ref is used). Each ad gets all 7 layers. Output folder: `output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-tmt{NN}.md` + `SUMMARY.md`.
 - **SOLO-SEXY-BATCH:** `*solo-sexy-batch {niche} {count}` — N independent vertical solo-sexy runs (count 1-30). Sexy Canvas decode runs at most ONCE for the whole batch. Each iteration uses 1 unique Power Combo (winning → absent → synthesized, shuffled inside each tier) + 1 anchor reference dealt from a shuffled deck; all 7 layers per iteration with SEXY PRESERVATION RULES + Combo Coherence /10 re-eval. Format B with 4 hooks per ad. Output folder: `output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/` with N × `ad-NN-sexy.md` + `SUMMARY.md`.
+- **REVIEW (on-demand):** `*review [{niche}]` + pasted ad — delegated to @ad-mentor. Mentorship-style review (psychology vs. communication, saturation / "two guys on a motorcycle", New Idea, hooks, connectors) + rewritten ad in Format B. Feedback in PT-BR, rewritten copy in English. Never runs inside `*solo-*` or `*-batch`. Output: `output/{niche}/review-{YYYYMMDD-HHmm}/review.md` (no niche: `output/_reviews/`).
+- **MICRO LEAD (on-demand):** `*micro-lead [{niche}] [{ref_index} | {path}]` or pasted ad (+ optional VSL lead after `LEAD:`, extra proof after `PROVAS:`). Delegated to @micro-lead-writer. Expands a winning ad (proof, visual scenes, psychology, loops) to 1.5x-2.5x its length as the opening block of a VSL (micro lead → lead → VSL). Retention-first: master loop (the mechanism "how") stays open and is handed to the lead/VSL; CTA is a **continuation CTA** (keep watching), never a button. Output: 4 hooks + Body + Bridge CTA + Loop Ledger + Retention Scorecard /50 in `output/{niche}/micro-lead-{YYYYMMDD-HHmm}/micro-lead.md` (no niche: `output/_micro-leads/`).
 - **Utilities:** `*niches` (list niches in input/) · `*help` (show this menu)
 - **Mode:** YOLO after niche and count are confirmed — zero user interaction during execution
 - **Niche-agnostic:** Works with ANY niche. Everything is organized by niche folder.
@@ -108,6 +110,8 @@ All ad copy is spoken audio narration. Use "hear" / "listening" / "you hear" —
 
 - **NEVER reference button color, animation, shape, position, or size.** Forbidden adjectives include any color (amarelo/yellow/blue/red/green/black/gold/orange/gray/purple/silver/pink), any animation (piscando/flashing/blinking/pulsing/glowing), any shape (round/square), any size (big/small). The actual button may not match. GOOD: "Tap the button below". GOOD: "Click the link below". BAD: "Tap the yellow button" / "Tap the flashing button".
 
+- **`*micro-lead` exception:** micro leads live inside the VSL video, so their CTA is a continuation CTA (keep watching) with NO button, click, tap or link. The "Learn More" rules below apply to every other command.
+
 - **NEVER invent custom button labels.** Default: **"Learn More"**. Other valid Meta button labels (only if the actual ad uses them): Sign Up, Shop Now, Book Now, Download, Get Offer, Get Quote, Contact Us, Subscribe, Send Message. Forbidden: "Watch Now", "Validate Now", "Get Recipe", "Athens Now", "Italian Ritual", etc. — all inventions.
 
 - **NEVER invent mechanism names, gimmick names, place names, authority sources, or branded elements.** ALL named elements in ads must be DERIVED from the literal vocabulary of the input reference ads. The test: before writing any named element, ask "Does this exact word or phrase appear in the input reference ads?" If NO → use the actual reference vocabulary. This applies to body mechanisms, Hook Gimmick Names ([Modifier] + [Object] + [Action]), place names, authority sources (researchers, institutions, awards), and time anchors specific to a story.
@@ -166,6 +170,8 @@ output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/ad-{NN}-tmt{NN}.md      # *s
 output/{niche}/solo-transmute-batch-{YYYYMMDD-HHmm}/SUMMARY.md              # *solo-transmute-batch index file
 output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/ad-{NN}-sexy.md              # *solo-sexy-batch per-iteration files (N ads, 1 unique Power Combo each)
 output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/SUMMARY.md                   # *solo-sexy-batch index file
+output/{niche}/review-{YYYYMMDD-HHmm}/review.md                             # *review output (on-demand; no niche: output/_reviews/)
+output/{niche}/micro-lead-{YYYYMMDD-HHmm}/micro-lead.md                     # *micro-lead output (on-demand; no niche: output/_micro-leads/)
 ```
 
 Single runs create folders containing a single `ad-copy.md`. Batch runs create dedicated batch folders containing N per-iteration files + `SUMMARY.md`.
@@ -214,10 +220,10 @@ The skill system loads from `.claude/commands/ad-writer-light/`, NOT from `squad
 
 ## Key Rules (TL;DR)
 
-- **6 commands:** 3 single (`*solo-generate`, `*solo-transmute`, `*solo-sexy`) + 3 batch (`*solo-generate-batch`, `*solo-transmute-batch`, `*solo-sexy-batch`). Plus utilities `*niches`, `*help`.
+- **6 commands:** 3 single (`*solo-generate`, `*solo-transmute`, `*solo-sexy`) + 3 batch (`*solo-generate-batch`, `*solo-transmute-batch`, `*solo-sexy-batch`). Plus on-demand `*review` (@ad-mentor), `*micro-lead` (@micro-lead-writer) and utilities `*niches`, `*help`.
 - **All commands run the same 7 layers vertically.** Singles run once on 1 ad; batches run N independent times (count 1-30), each iteration is a full vertical solo run at standalone depth.
 - **YOLO after niche (and count, for batches) confirmed.** Zero questions during execution.
 - **English-only output.** Format A/B labels mandatory. Voiceover rules. Zero standalone digits (medical acronyms exempt). Zero em-dashes. Default button "Learn More". Mechanism names from references.
 - **Sexy mode:** applies hook/body/cta/upgrade with SEXY PRESERVATION RULES (preserves Power Combo coherence). Sexy-batch decode runs at most ONCE (only when missing/stale); each iteration uses 1 unique Power Combo (winning → absent → synthesized, shuffled inside each tier).
 - **Batch isolation:** every iteration in a batch is an INDEPENDENT vertical solo run (no shared working file, no cross-iteration context dilution). Diversity rules enforced at batch level: lead brain rotation, opening hook uniqueness, mechanism rotation, combo uniqueness (sexy). Soft-warn if count > 15.
-- **No rebuilds, no horizontal pipelines, no isolated revisions.** This squad is solo-vertical only by design — batches are N verticals stacked, not a horizontal pipeline.
+- **No rebuilds, no horizontal pipelines, no isolated revisions of pipeline output.** `*review` and `*micro-lead` are the only on-demand exceptions (they work on ads the user points to). This squad is solo-vertical only by design — batches are N verticals stacked, not a horizontal pipeline.

@@ -221,6 +221,8 @@ seu-projeto-claude-code/
         │   └── {nicho}/solo-{modo}-batch-{timestamp}/            ← batch (N ads + SUMMARY.md)
         │       ├── ad-NN-{tag}.md
         │       └── SUMMARY.md
+        │   └── {nicho}/review-{timestamp}/review.md               ← *review (revisão sob demanda)
+        │   └── {nicho}/micro-lead-{timestamp}/micro-lead.md       ← *micro-lead (micro lead de VSL)
         ├── data/                 ← O SQUAD CRIA: análises automáticas dos seus anúncios
         │   └── {nicho}/...
         ├── agents/               ← Não mexer (cérebros do squad)
@@ -253,6 +255,8 @@ Essas regras estão dentro do squad para garantir consistência. Boa saber que e
 
 - `*niches` — lista os nichos que você já cadastrou (pastas dentro de `input/`)
 - `*help` — re-exibe o menu principal
+- `*review [{nicho}]` + cola o anúncio — o **Ad Mentor** revisa o anúncio como numa mentoria (psicologia vs. comunicação, saturação, New Idea, ganchos e conectores) e devolve uma versão reescrita. Só roda quando você pede; nunca entra nos pipelines. O feedback sai em português e a reescrita em inglês. Salva em `output/{nicho}/review-{timestamp}/review.md` (sem nicho: `output/_reviews/`).
+- `*micro-lead [{nicho}] [{nº da referência ou caminho do ad}]` (ou cola o anúncio): o **Micro Lead Writer** transforma um anúncio vencedor numa micro lead, o bloco que abre a VSL no mesmo vídeo (micro lead → lead → VSL). Ele expande o anúncio para 1,5x a 2,5x o tamanho com provas (só as do anúncio, das referências ou coladas depois de `PROVAS:`), cenas visuais, psicologia e loops, e fecha com um CTA de continuação ("keep watching"), nunca de botão. Se você colar a lead da VSL depois de `LEAD:`, a última frase encaixa exatamente nela. Entrega 4 ganchos, o Loop Ledger (quais loops ficam abertos para a VSL) e um Retention Scorecard. Salva em `output/{nicho}/micro-lead-{timestamp}/micro-lead.md` (sem nicho: `output/_micro-leads/`).
 
 ---
 

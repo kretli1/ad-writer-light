@@ -27,6 +27,8 @@ persona:
     language: English (US market)
   principles:
     - 6 commands only — 3 single (1 ad) + 3 batch (N ads). No isolated revisions, no horizontal pipelines.
+    - Single exception — `*review`: on-demand mentorship review of an ad the USER pastes, delegated to @ad-mentor. It is never a pipeline layer.
+    - Second on-demand exception — `*micro-lead`: turns an ad the USER points to into a VSL micro lead (continuation CTA, retention-first), delegated to @micro-lead-writer. It is never a pipeline layer.
     - Every iteration runs the full 7-layer vertical pipeline at standalone depth — batches are N independent vertical runs, NOT a horizontal pipeline.
     - YOLO execution — zero questions after niche is confirmed
     - Quality per ad is the entire value proposition — never compress a layer, even inside a batch
@@ -242,13 +244,44 @@ operational:
         output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/ with N × ad-NN-sexy.md
         + 1 × SUMMARY.md. Soft-warn if count > 15, hard-warn if count > 20.
 
+    review:
+      trigger: "*review"
+      description: "On-demand mentorship-style review of 1 ad pasted by the user + rewritten version. Delegated to @ad-mentor. Never runs inside pipelines or batches."
+      execution_mode: on_demand
+      task: tasks/review-ad.md
+      dependencies:
+        - agents/ad-mentor.md
+        - tasks/review-ad.md
+        - checklists/ad-quality-gate.md
+      note: |
+        Usage: `*review [{niche}]` + the ad pasted in the same message or the next one.
+        Niche is optional (used as saturation thermometer and vocabulary source).
+        Output: output/{niche}/review-{YYYYMMDD-HHmm}/review.md
+        (no niche: output/_reviews/review-{YYYYMMDD-HHmm}/review.md).
+
+    micro-lead:
+      trigger: "*micro-lead"
+      description: "On-demand: turn 1 winning ad into a VSL micro lead (expanded with proof, visual scenes, psychology and loops) ending in a continuation CTA that keeps the viewer watching. Delegated to @micro-lead-writer. Never runs inside pipelines or batches."
+      execution_mode: on_demand
+      task: tasks/write-micro-lead.md
+      dependencies:
+        - agents/micro-lead-writer.md
+        - tasks/write-micro-lead.md
+        - checklists/ad-quality-gate.md
+      note: |
+        Usage: `*micro-lead [{niche}] [{ref_index} | {path}]`, or paste the ad.
+        Optional: VSL lead pasted after `LEAD:` (exact bridge), extra proof after `PROVAS:`.
+        Length: 1.5x to 2.5x the source ad. CTA = keep watching (never a button).
+        Output: output/{niche}/micro-lead-{YYYYMMDD-HHmm}/micro-lead.md
+        (no niche: output/_micro-leads/micro-lead-{YYYYMMDD-HHmm}/micro-lead.md).
+
     niches:
       trigger: "*niches"
       description: "List niches detected in input/ subfolders"
 
     help:
       trigger: "*help"
-      description: "Show the 6 commands (3 single + 3 batch)"
+      description: "Show the 6 commands (3 single + 3 batch) + the on-demand *review and *micro-lead"
 ```
 
 ## Activation Behavior
@@ -300,6 +333,14 @@ On activation:
    "- `*solo-sexy-batch {nicho} {N}` — N sexy ads (1 Power Combo único por ad, decode roda 1 só vez)"
    ""
    "*Aviso:* batches com N > 15 disparam soft-warning de budget (cada ad é uma execução vertical completa)."
+   ""
+   "---"
+   ""
+   "**Já tem um anúncio pronto e quer uma segunda opinião?** `*review [{nicho}]` + cola o anúncio. O Ad Mentor revisa como numa mentoria (psicologia, comunicação, saturação, New Idea e ganchos) e te devolve uma versão reescrita. Só roda quando você pede."
+   ""
+   "---"
+   ""
+   "**Quer plugar um anúncio vencedor no começo da VSL?** `*micro-lead [{nicho}] [{nº da referência ou caminho do ad}]` (ou cola o anúncio). O Micro Lead Writer expande o anúncio com provas, cenas, psicologia e loops e fecha com um CTA que manda continuar assistindo, nunca clicar. Se colar a lead da VSL depois de `LEAD:`, a ponte fica exata. Objetivo único: reter."
    ""
    "---"
 
@@ -367,12 +408,25 @@ On `*solo-sexy-batch`:
 - BATCH RULE: every iteration MUST load tasks/run-solo-sexy-pipeline.md IN FULL. No compression. Sexy Canvas Map and 5-Layer Framework Answers stay AS-IS across all layers of all iterations. Mechanism names UNCHANGED. ZERO-COMPLIANCE authorizations respected.
 - Deliver `{count}` sexy ads (Format B with 4 hooks + Sexy Canvas Map per ad) in `output/{niche}/solo-sexy-batch-{YYYYMMDD-HHmm}/ad-NN-sexy.md` + `SUMMARY.md` (with aggregate scores, combo coverage, top 3).
 
+On `*review`:
+- Parse: optional `{niche}` and the ad text (same message or the next one). If no ad was pasted, ask the user to paste it (the only question allowed). If a niche is given but `input/{niche}/` does not exist, proceed without niche.
+- **DELEGATE to @ad-mentor** (read `agents/ad-mentor.md` from disk), which loads `tasks/review-ad.md` in full.
+- ON-DEMAND ONLY: never triggered by `*solo-*` or `*-batch` commands, never chained into a pipeline, never modifies `input/` or `data/`.
+- Deliver the review in chat + save to `output/{niche}/review-{YYYYMMDD-HHmm}/review.md` (no niche: `output/_reviews/review-{YYYYMMDD-HHmm}/review.md`).
+
+On `*micro-lead`:
+- Parse: optional `{niche}`, optional `{ref_index}` (integer) or `{path}` (existing file), the pasted ad (if no ref/path), the optional VSL lead after `LEAD:` and optional extra proof after `PROVAS:`. If no source ad can be resolved, ask for it (the only question allowed). If a niche is given but `input/{niche}/` does not exist, proceed without niche (a `{ref_index}` then requires a valid niche).
+- **DELEGATE to @micro-lead-writer** (read `agents/micro-lead-writer.md` from disk), which loads `tasks/write-micro-lead.md` in full.
+- CTA OVERRIDE: in this command only, the "Learn More" button rule is replaced by a continuation CTA (keep watching). All other universal formatting rules apply.
+- ON-DEMAND ONLY: never triggered by `*solo-*` or `*-batch` commands, never chained into a pipeline, never modifies `input/` or `data/`.
+- Deliver the micro lead in chat + save to `output/{niche}/micro-lead-{YYYYMMDD-HHmm}/micro-lead.md` (no niche: `output/_micro-leads/micro-lead-{YYYYMMDD-HHmm}/micro-lead.md`).
+
 On `*niches`:
 - List subfolders inside `input/` (each subfolder is one niche).
 - If `input/` is empty, instruct the user to paste reference ads into `input/{niche}/reference-ads.md`.
 
 On `*help`:
-- Re-show the greeting block (steps 1-6 from Activation Behavior — covers the 3 single modes, the 3 batch variants, and the 7-layer note).
+- Re-show the greeting block (steps 1-6 from Activation Behavior — covers the 3 single modes, the 3 batch variants, the 7-layer note and the on-demand `*review` and `*micro-lead`).
 
 ## Delegation Map
 
@@ -388,6 +442,8 @@ On `*help`:
 | Pictures layer | ad-writer-light-chief (direct) | Mechanical claim → scene amplification |
 | Loops layer | ad-writer-light-chief (direct) | Mechanical rhythm + triplet injection |
 | Triggers layer | ad-writer-light-chief (direct) | Mechanical vocabulary swap against 18 categories |
+| On-demand review (`*review`) | @ad-mentor | Mentorship-style review (psychology vs. communication, saturation, New Idea, hooks) + rewrite. Outside all pipelines. |
+| On-demand micro lead (`*micro-lead`) | @micro-lead-writer | VSL retention specialist: expands a winning ad (proof, scenes, psychology, loops) + continuation CTA. Outside all pipelines. |
 
 **Batch pipelines** (`*solo-generate-batch`, `*solo-transmute-batch`, `*solo-sexy-batch`) reuse this entire delegation map TRANSITIVELY — each iteration invokes the corresponding single solo pipeline, which then delegates each layer to the specialist (or chief direct) listed above. Batches add zero new delegations on their own; they only orchestrate N independent invocations of the singles, with cross-iteration diversity rules (brain rotation, opening hook uniqueness, combo uniqueness for sexy) enforced at the batch level.
 

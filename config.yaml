@@ -76,6 +76,18 @@ agents:
     role: upgrader
     model: opus
 
+  - id: ad-mentor
+    file: agents/ad-mentor.md
+    tier: 1
+    role: reviewer
+    model: opus
+
+  - id: micro-lead-writer
+    file: agents/micro-lead-writer.md
+    tier: 1
+    role: micro-lead-writer
+    model: opus
+
 # Task Registry (only solo entry-points are exposed as commands; phase tasks are loaded by pipelines)
 tasks:
   - id: run-solo-generate-pipeline
@@ -95,3 +107,15 @@ tasks:
     agent: ad-writer-light-chief
     phase: "all"
     command: "*solo-sexy"
+
+  - id: review-ad
+    file: tasks/review-ad.md
+    agent: ad-mentor
+    phase: "on-demand"
+    command: "*review"
+
+  - id: write-micro-lead
+    file: tasks/write-micro-lead.md
+    agent: micro-lead-writer
+    phase: "on-demand"
+    command: "*micro-lead"
